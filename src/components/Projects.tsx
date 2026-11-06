@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Github, ExternalLink, ShieldCheck, Cpu, Layout, CheckCircle2 } from "lucide-react";
+import { Github, ExternalLink, ShieldCheck, Cpu, Layout, CheckCircle2, Key } from "lucide-react";
 
 interface Project {
   title: string;
@@ -10,6 +10,11 @@ interface Project {
   features: string[];
   github?: string;
   live?: string;
+  demoCredentials?: {
+    username: string;
+    password?: string;
+    note?: string;
+  };
   badgeIcon: React.ReactNode;
 }
 
@@ -33,6 +38,7 @@ const projects: Project[] = [
     stack: ["Flask (Python)", "SQLite", "Job Scheduling", "Analytics Dashboard", "Worker Tracking", "Production Logging"],
     features: ["Real-time Shift & Loom Monitoring", "Automated Worker Scheduling Engine", "Interactive Analytics & CSV Exports", "Production Log Database Audit"],
     github: "https://github.com/KavyaVarsini/powerloom_salary_management",
+    live: "https://kavyasenthil05.pythonanywhere.com/login",
     badgeIcon: <Cpu className="text-highlight" size={18} />,
   },
   {
@@ -186,6 +192,26 @@ export default function Projects() {
                         </a>
                       )}
                     </div>
+
+                    {/* Demo Credentials (if provided) */}
+                    {project.demoCredentials && (
+                      <div className="mt-3.5 py-2 px-3 rounded-lg bg-accent/5 border border-accent/20 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                        <div className="flex items-center gap-2 text-white/80">
+                          <Key size={12} className="text-accent shrink-0" />
+                          <span className="text-accent font-semibold">Demo:</span>
+                          <span className="text-white/90">{project.demoCredentials.username}</span>
+                          {project.demoCredentials.password && (
+                            <>
+                              <span className="text-white/30">|</span>
+                              <span className="text-white/90">{project.demoCredentials.password}</span>
+                            </>
+                          )}
+                        </div>
+                        {project.demoCredentials.note && (
+                          <span className="text-[10px] text-white/50">{project.demoCredentials.note}</span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                 </div>
