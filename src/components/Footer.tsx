@@ -13,7 +13,7 @@ interface FooterProps {
 
 const footerNav = [
   { label: "Home", href: "#home" },
-  { label: "Doors", href: "#doors" },
+  { label: "Chapters", href: "#chapters" },
   { label: "About", href: "#about" },
   { label: "Projects", href: "#projects" },
   { label: "Development", href: "#development" },

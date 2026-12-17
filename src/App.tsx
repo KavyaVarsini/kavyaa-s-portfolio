@@ -6,7 +6,7 @@ import VisitorFolioGate, { type StoredVisitorPass } from "./components/VisitorFo
 import CinematicIntro from "./components/CinematicIntro";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import InteractiveDoors from "./components/InteractiveDoors";
+import AtelierBlades from "./components/AtelierBlades";
 import About from "./components/About";
 import ProjectShowcase from "./components/ProjectShowcase";
 import DevelopmentShowcase from "./components/DevelopmentShowcase";
@@ -90,8 +90,8 @@ export default function App() {
             {/* Section 02: Main Hero */}
             <Hero onOpenEnquiry={() => setEnquiryOpen(true)} />
 
-            {/* Section 04: Interactive Architectural Doors */}
-            <InteractiveDoors />
+            {/* Section 04: Kinetic Atelier Blades */}
+            <AtelierBlades />
 
             {/* Section 05: Editorial About & Journey */}
             <About />

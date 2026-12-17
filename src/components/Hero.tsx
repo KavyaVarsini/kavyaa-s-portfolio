@@ -71,12 +71,12 @@ export default function Hero({ onOpenEnquiry }: HeroProps) {
   };
 
   const scrollToWork = () => {
-    const el = document.getElementById("projects") || document.getElementById("doors");
+    const el = document.getElementById("projects") || document.getElementById("chapters");
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
-  const scrollToDoors = () => {
-    const el = document.getElementById("doors");
+  const scrollToChapters = () => {
+    const el = document.getElementById("chapters");
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -250,10 +250,10 @@ export default function Hero({ onOpenEnquiry }: HeroProps) {
 
             <button
               type="button"
-              onClick={scrollToDoors}
+              onClick={scrollToChapters}
               className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent-emerald)] hover:underline cursor-pointer"
             >
-              Enter the 4 Doors ↓
+              Explore 4 Chapters ↓
             </button>
           </motion.div>
         </div>

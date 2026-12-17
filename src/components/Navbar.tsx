@@ -11,7 +11,7 @@ interface NavbarProps {
 
 const navLinks = [
   { label: "Home", href: "#home" },
-  { label: "Doors", href: "#doors" },
+  { label: "Chapters", href: "#chapters" },
   { label: "About", href: "#about" },
   { label: "Development", href: "#development" },
   { label: "Data Analytics", href: "#analytics" },
