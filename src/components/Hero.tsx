@@ -8,7 +8,7 @@ import {
   useMotionValue,
   useSpring,
 } from "framer-motion";
-import { ArrowDownRight, ArrowRight, FileText, Github, Linkedin } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Github, Linkedin } from "lucide-react";
 import portraitImg from "../assets/avatar.png";
 import { personalInfo } from "../data/portfolioData";
 import { MagneticWrapper } from "./MagneticButton";
@@ -245,15 +245,6 @@ export default function Hero({ onOpenEnquiry }: HeroProps) {
               >
                 <Linkedin size={14} />
                 <span>LinkedIn</span>
-              </a>
-              <a
-                href={personalInfo.resumeUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-[var(--accent-emerald)] transition-colors"
-              >
-                <FileText size={14} />
-                <span>Resume</span>
               </a>
             </div>
 

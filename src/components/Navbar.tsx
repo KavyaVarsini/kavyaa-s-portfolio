@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Sun, Moon, ArrowUpRight, Sparkles } from "lucide-react";
+import { Menu, X, Sun, Moon, Sparkles } from "lucide-react";
 import { useTheme } from "../context/useTheme";
 import { personalInfo } from "../data/portfolioData";
 import BrandLogo from "./BrandLogo";
@@ -190,17 +190,6 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
               <span>Enquire</span>
             </button>
 
-            <a
-              href={personalInfo.resumeUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden md:inline-flex items-center gap-1 px-3.5 py-2 rounded-full border text-xs font-mono uppercase tracking-[0.12em] text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors"
-              style={{ borderColor: "var(--border-hairline)" }}
-            >
-              <span>CV</span>
-              <ArrowUpRight size={12} />
-            </a>
-
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
@@ -276,9 +265,6 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
                 </a>
                 <a href={personalInfo.linkedin} target="_blank" rel="noreferrer">
                   LinkedIn
-                </a>
-                <a href={personalInfo.resumeUrl} target="_blank" rel="noreferrer">
-                  Resume PDF
                 </a>
               </div>
             </div>

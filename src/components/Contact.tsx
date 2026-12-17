@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Mail, Github, Linkedin, MapPin, Phone, FileText, ArrowUpRight, Sparkles } from "lucide-react";
+import { Mail, Github, Linkedin, MapPin, Phone, ArrowUpRight, Sparkles } from "lucide-react";
 import { personalInfo } from "../data/portfolioData";
 import { MagneticWrapper } from "./MagneticButton";
 
@@ -154,8 +154,8 @@ export default function Contact({ onOpenEnquiry }: ContactProps) {
               </div>
             </div>
 
-            {/* Social Profiles + Resume */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            {/* Social Profiles */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               <a
                 href={personalInfo.github}
                 target="_blank"
@@ -175,16 +175,6 @@ export default function Contact({ onOpenEnquiry }: ContactProps) {
               >
                 <Linkedin size={14} />
                 <span>LinkedIn</span>
-              </a>
-              <a
-                href={personalInfo.resumeUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border font-mono text-xs uppercase tracking-wider text-[var(--accent-emerald)] hover:bg-[var(--accent-emerald-soft)] transition-colors"
-                style={{ borderColor: "var(--accent-emerald)" }}
-              >
-                <FileText size={14} />
-                <span>Resume</span>
               </a>
             </div>
           </motion.div>

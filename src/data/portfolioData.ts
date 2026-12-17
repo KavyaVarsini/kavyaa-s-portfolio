@@ -78,7 +78,6 @@ export const personalInfo = {
   phone: "+91 9488722250",
   github: "https://github.com/KavyaVarsini",
   linkedin: "https://www.linkedin.com/in/kavya-varsini-s-54b057321/",
-  resumeUrl: "/resume.pdf",
   roles: [
     "Full Stack Developer",
     "Data Analyst",
@@ -171,7 +170,7 @@ export const projects: ProjectItem[] = [
       "Interactive Analytics & CSV Exports",
       "SQLite Production & Salary Audit Logs",
     ],
-    impactMetric: "Featured Resume Build",
+    impactMetric: "Featured Build",
     github: "https://github.com/KavyaVarsini/powerloom_salary_management",
     live: "https://kavyasenthil05.pythonanywhere.com/login",
     previewType: "powerloom",
