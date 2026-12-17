@@ -1,11 +1,14 @@
 import { motion } from "framer-motion";
-import { ArrowUp, RotateCcw } from "lucide-react";
+import { ArrowUp, RotateCcw, BookOpenCheck } from "lucide-react";
 import { personalInfo } from "../data/portfolioData";
 import { MagneticWrapper } from "./MagneticButton";
 import BrandLogo from "./BrandLogo";
+import type { StoredVisitorPass } from "./VisitorFolioGate";
 
 interface FooterProps {
   onReplayIntro: () => void;
+  onOpenFolio: () => void;
+  visitorPass: StoredVisitorPass | null;
 }
 
 const footerNav = [
@@ -19,7 +22,11 @@ const footerNav = [
   { label: "Contact", href: "#contact" },
 ];
 
-export default function Footer({ onReplayIntro }: FooterProps) {
+export default function Footer({
+  onReplayIntro,
+  onOpenFolio,
+  visitorPass,
+}: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -53,6 +60,19 @@ export default function Footer({ onReplayIntro }: FooterProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onOpenFolio}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors cursor-pointer"
+              style={{ borderColor: "var(--border-hairline)" }}
+              title="Reopen the Atelier Visitor Folio"
+            >
+              <BookOpenCheck size={12} />
+              <span>
+                {visitorPass ? `Guest: ${visitorPass.name}` : "Entry Folio"}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={onReplayIntro}

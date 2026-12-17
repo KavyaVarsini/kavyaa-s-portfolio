@@ -31,8 +31,13 @@ export default function CustomCursor() {
       setVisible(true);
 
       const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select")) {
+        setVisible(false);
+        return;
+      }
+
       const cursorEl = target?.closest("[data-cursor]") as HTMLElement | null;
-      const interactiveEl = target?.closest("a, button, [role='button'], input, textarea, select");
+      const interactiveEl = target?.closest("a, button, [role='button']");
 
       if (cursorEl) {
         setLabel(cursorEl.getAttribute("data-cursor") || "");

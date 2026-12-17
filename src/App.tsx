@@ -2,6 +2,7 @@ import { useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { ThemeProvider } from "./context/ThemeContext";
 import CustomCursor from "./components/CustomCursor";
+import VisitorFolioGate, { type StoredVisitorPass } from "./components/VisitorFolioGate";
 import CinematicIntro from "./components/CinematicIntro";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -15,9 +16,49 @@ import Contact from "./components/Contact";
 import EnquiryModal from "./components/EnquiryModal";
 import Footer from "./components/Footer";
 
+const VISITOR_STORAGE_KEY = "kavya-visitor-pass-v1";
+
+function loadStoredPass(): StoredVisitorPass | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(VISITOR_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredVisitorPass>;
+    if (parsed && typeof parsed.name === "string" && typeof parsed.email === "string") {
+      return parsed as StoredVisitorPass;
+    }
+  } catch {
+    // Ignore storage/parse errors
+  }
+  return null;
+}
+
 export default function App() {
-  const [introVisible, setIntroVisible] = useState(true);
+  const [visitorPass, setVisitorPass] = useState<StoredVisitorPass | null>(() => loadStoredPass());
+  const [folioOpen, setFolioOpen] = useState<boolean>(() => loadStoredPass() === null);
+  const [introVisible, setIntroVisible] = useState<boolean>(() => loadStoredPass() !== null);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
+
+  const handleVisitorAdmitted = (pass: StoredVisitorPass) => {
+    try {
+      window.localStorage.setItem(VISITOR_STORAGE_KEY, JSON.stringify(pass));
+    } catch {
+      // Ignore storage errors
+    }
+    setVisitorPass(pass);
+    setFolioOpen(false);
+    setIntroVisible(false);
+  };
+
+  const handleReopenFolio = () => {
+    try {
+      window.localStorage.removeItem(VISITOR_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setVisitorPass(null);
+    setFolioOpen(true);
+  };
 
   return (
     <ThemeProvider>
@@ -29,9 +70,15 @@ export default function App() {
           {/* Desktop Editorial Cursor */}
           <CustomCursor />
 
-          {/* Section 01: Full-Screen Cinematic Dark-to-Light Intro */}
+          {/* First-Time Visitor Entry Credential (Forest-Linen Atelier Folio) */}
+          <VisitorFolioGate
+            isOpen={folioOpen}
+            onAdmitted={handleVisitorAdmitted}
+          />
+
+          {/* Section 01: Full-Screen Cinematic Dark-to-Light Intro (Returning Visitors / Replay) */}
           <CinematicIntro
-            isVisible={introVisible}
+            isVisible={!folioOpen && introVisible}
             onComplete={() => setIntroVisible(false)}
           />
 
@@ -66,7 +113,11 @@ export default function App() {
           </main>
 
           {/* Section 11: Minimalist Editorial Footer */}
-          <Footer onReplayIntro={() => setIntroVisible(true)} />
+          <Footer
+            onReplayIntro={() => setIntroVisible(true)}
+            onOpenFolio={handleReopenFolio}
+            visitorPass={visitorPass}
+          />
 
           {/* Interactive Project Enquiry Modal */}
           <EnquiryModal

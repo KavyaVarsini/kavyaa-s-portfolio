@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Send, CheckCircle2, AlertCircle, Mail } from "lucide-react";
+import { X, Send, CheckCircle2, AlertCircle, Mail, Copy, Check } from "lucide-react";
 import { personalInfo } from "../data/portfolioData";
+import { submitPortfolioForm } from "../utils/formDelivery";
 
 interface EnquiryModalProps {
   isOpen: boolean;
@@ -30,6 +31,7 @@ export default function EnquiryModal({ isOpen, onClose }: EnquiryModalProps) {
   const [budget, setBudget] = useState("");
   const [description, setDescription] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
 
   useEffect(() => {
@@ -58,6 +60,16 @@ export default function EnquiryModal({ isOpen, onClose }: EnquiryModalProps) {
     return true;
   };
 
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personalInfo.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard may be unavailable in restricted contexts
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
@@ -65,46 +77,35 @@ export default function EnquiryModal({ isOpen, onClose }: EnquiryModalProps) {
     setStatus("submitting");
     setErrorMsg("");
 
-    try {
-      const response = await fetch(
-        `https://formsubmit.co/ajax/${personalInfo.email}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name: name.trim(),
-            email: email.trim(),
-            projectType,
-            budget: budget || "Not specified",
-            message: description.trim(),
-            _subject: `Portfolio Enquiry: ${projectType} from ${name.trim()}`,
-          }),
-        }
-      );
+    const result = await submitPortfolioForm({
+      kind: "project-enquiry",
+      name: name.trim(),
+      email: email.trim(),
+      projectType,
+      budget: budget || "Not specified",
+      message: description.trim(),
+    });
 
-      if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
-      }
-
-      const data = await response.json();
-      if (data.success === "true" || data.success === true) {
-        setStatus("success");
-        setName("");
-        setEmail("");
-        setBudget("");
-        setDescription("");
-      } else {
-        throw new Error("Submission was not confirmed by the form endpoint.");
-      }
-    } catch {
-      setStatus("error");
-      setErrorMsg(
-        `Unable to deliver automatically right now. Please email directly at ${personalInfo.email}.`
-      );
+    setStatus(result.ok ? "success" : "error");
+    if (result.ok) {
+      setName("");
+      setEmail("");
+      setBudget("");
+      setDescription("");
+      return;
     }
+
+    const isLocal =
+      typeof window !== "undefined" &&
+      (window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1");
+
+    setErrorMsg(
+      isLocal && result.provider === "formsubmit"
+        ? "Automatic FormSubmit delivery requires a live HTTPS domain or a Web3Forms/Formspree key. Use your email client below."
+        : result.detail ||
+            `Unable to reach the form service right now. Please email ${personalInfo.email} directly.`
+    );
   };
 
   return (
@@ -283,17 +284,31 @@ export default function EnquiryModal({ isOpen, onClose }: EnquiryModalProps) {
               {errorMsg && (
                 <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-500 flex items-start gap-2.5">
                   <AlertCircle size={15} className="shrink-0 mt-0.5" />
-                  <div className="space-y-1">
+                  <div className="space-y-2">
                     <p>{errorMsg}</p>
-                    <a
-                      href={`mailto:${personalInfo.email}?subject=${encodeURIComponent(
-                        `Enquiry: ${projectType}`
-                      )}&body=${encodeURIComponent(description)}`}
-                      className="inline-flex items-center gap-1 underline font-mono"
-                    >
-                      <Mail size={12} />
-                      <span>Open in email client instead</span>
-                    </a>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <a
+                        href={`mailto:${personalInfo.email}?subject=${encodeURIComponent(
+                          `Enquiry: ${projectType}${name ? ` from ${name}` : ""}`
+                        )}&body=${encodeURIComponent(
+                          `Name: ${name}\nEmail: ${email}\nProject Type: ${projectType}\nBudget: ${
+                            budget || "Not specified"
+                          }\n\n${description}`
+                        )}`}
+                        className="inline-flex items-center gap-1 underline font-mono"
+                      >
+                        <Mail size={12} />
+                        <span>Open in email client</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        className="inline-flex items-center gap-1 underline font-mono cursor-pointer"
+                      >
+                        {copied ? <Check size={12} /> : <Copy size={12} />}
+                        <span>{copied ? "Copied email!" : `Copy ${personalInfo.email}`}</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
