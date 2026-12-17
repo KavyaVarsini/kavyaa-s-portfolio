@@ -1,182 +1,461 @@
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDown, Github, Linkedin, FileText, Mail } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+  useMotionValue,
+  useSpring,
+} from "framer-motion";
+import { ArrowDownRight, ArrowRight, FileText, Github, Linkedin } from "lucide-react";
+import portraitImg from "../assets/avatar.png";
+import { personalInfo } from "../data/portfolioData";
+import { MagneticWrapper } from "./MagneticButton";
+import { useTheme } from "../context/useTheme";
 
-const roles = ["Full Stack Developer", "AI Enthusiast"];
+interface HeroProps {
+  onOpenEnquiry: () => void;
+}
 
-export default function Hero() {
-  const [roleIndex, setRoleIndex] = useState(0);
+export default function Hero({ onOpenEnquiry }: HeroProps) {
+  const prefersReduced = useReducedMotion();
+  const { theme, toggleTheme } = useTheme();
+  const sectionRef = useRef<HTMLElement>(null);
+  const [roleIdx, setRoleIdx] = useState(0);
+  const [justToggled, setJustToggled] = useState(false);
+
+  // Pull-cord physics
+  const pullY = useMotionValue(0);
+  const smoothPullY = useSpring(pullY, { stiffness: 360, damping: 24 });
+  const cordHeight = useTransform(smoothPullY, [0, 56], [48, 96]);
+  const toggledDuringDragRef = useRef(false);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, prefersReduced ? 0 : 42]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % roles.length);
-    }, 3000);
-    return () => clearInterval(interval);
+    const timer = window.setInterval(() => {
+      setRoleIdx((prev) => (prev + 1) % personalInfo.roles.length);
+    }, 2800);
+    return () => window.clearInterval(timer);
   }, []);
 
-  const scrollToContact = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    const contactSection = document.querySelector("#contact");
-    if (contactSection) {
-      contactSection.scrollIntoView({ behavior: "smooth" });
+  const triggerLampToggle = () => {
+    toggleTheme();
+    setJustToggled(true);
+    window.setTimeout(() => setJustToggled(false), 550);
+  };
+
+  const handlePullDrag = (_: unknown, info: { offset: { y: number } }) => {
+    if (info.offset.y > 26 && !toggledDuringDragRef.current) {
+      toggledDuringDragRef.current = true;
+      triggerLampToggle();
     }
   };
 
-  // Generate floating particle coordinates deterministically to prevent hydration mismatch
-  const particles = Array.from({ length: 15 }, (_, i) => ({
-    id: i,
-    x: (i * 7) % 100,
-    y: (i * 13) % 100,
-    size: (i % 3) + 2,
-    duration: (i % 5) + 6,
-    delay: i * 0.4,
-  }));
+  const handlePullDragEnd = () => {
+    toggledDuringDragRef.current = false;
+    pullY.set(0);
+  };
+
+  const handlePullClick = () => {
+    if (toggledDuringDragRef.current) return;
+    pullY.set(28);
+    triggerLampToggle();
+    window.setTimeout(() => pullY.set(0), 220);
+  };
+
+  const scrollToWork = () => {
+    const el = document.getElementById("projects") || document.getElementById("doors");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const scrollToDoors = () => {
+    const el = document.getElementById("doors");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <section
       id="home"
-      className="relative min-h-screen flex flex-col justify-center items-center overflow-hidden pt-28 pb-16 px-6 md:px-8 bg-bg-dark grid-bg"
+      ref={sectionRef}
+      className="relative min-h-screen flex items-center pt-28 pb-20 md:pt-32 md:pb-24 px-5 md:px-10 overflow-hidden editorial-grid-bg"
     >
-      {/* Background Glowing Blobs */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-accent blur-blob" />
-      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[400px] h-[400px] bg-highlight blur-blob" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-secondary blur-blob opacity-[0.08]" />
+      {/* Ambient Emerald & Sage Atmospheric Gradient */}
+      <div
+        aria-hidden="true"
+        className="absolute -top-32 right-0 w-[520px] h-[520px] rounded-full blur-[150px] pointer-events-none opacity-25"
+        style={{ background: "radial-gradient(circle, var(--accent-emerald), transparent 70%)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute bottom-0 -left-24 w-[420px] h-[420px] rounded-full blur-[140px] pointer-events-none opacity-20"
+        style={{ background: "radial-gradient(circle, var(--accent-sage), transparent 70%)" }}
+      />
 
-      {/* Floating Particles */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        {particles.map((p) => (
+      <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        {/* LEFT COLUMN: Editorial Typography & CTAs */}
+        <div className="lg:col-span-7 flex flex-col items-start">
+          {/* Status & Hello Eyebrow */}
           <motion.div
-            key={p.id}
-            className="absolute bg-white/10 rounded-full"
-            style={{
-              left: `${p.x}%`,
-              top: `${p.y}%`,
-              width: p.size,
-              height: p.size,
-            }}
-            animate={{
-              y: [0, -40, 0],
-              opacity: [0.15, 0.4, 0.15],
-            }}
-            transition={{
-              duration: p.duration,
-              repeat: Infinity,
-              delay: p.delay,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="relative z-10 max-w-5xl mx-auto flex flex-col items-center text-center">
-        {/* Soft tag above header */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.03] border border-white/[0.06] text-xs font-mono text-muted mb-6 tracking-wider"
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          AVAILABLE FOR INTERNSHIPS & ROLES
-        </motion.div>
-
-        {/* Large Headline */}
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="font-sora text-4xl sm:text-6xl md:text-8xl font-extrabold tracking-tight text-white select-none leading-[1.05] mb-4"
-        >
-          KAVYA VARSINI S
-        </motion.h1>
-
-        {/* Rotating Subheadline */}
-        <div className="h-10 sm:h-14 md:h-16 flex items-center justify-center mb-8 overflow-hidden">
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={roleIndex}
-              initial={{ y: 25, opacity: 0, filter: "blur(4px)" }}
-              animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-              exit={{ y: -25, opacity: 0, filter: "blur(4px)" }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="font-sora text-xl sm:text-3xl md:text-4xl font-semibold bg-gradient-to-r from-accent via-highlight to-secondary bg-clip-text text-transparent tracking-wide"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-wrap items-center gap-3 mb-6"
+          >
+            <span className="font-mono text-xs tracking-[0.26em] uppercase text-[var(--accent-emerald)] font-semibold">
+              HELLO, I&apos;M
+            </span>
+            <span className="h-[1px] w-8 bg-[var(--border-strong)]" />
+            <span
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full border font-mono text-[10px] tracking-[0.16em] uppercase text-[var(--text-muted)]"
+              style={{
+                borderColor: "var(--border-hairline)",
+                backgroundColor: "var(--bg-elevated)",
+              }}
             >
-              {roles[roleIndex]}
-            </motion.p>
-          </AnimatePresence>
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-emerald)] animate-pulse" />
+              {personalInfo.status}
+            </span>
+          </motion.div>
+
+          {/* Oversized Name Headline */}
+          <motion.h1
+            initial={{ opacity: 0, y: 26 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.85, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className="font-condensed text-[3.5rem] sm:text-[5.25rem] md:text-[6.4rem] xl:text-[7.2rem] font-extrabold uppercase tracking-[-0.01em] leading-[0.88] text-[var(--text-primary)]"
+          >
+            KAVYA
+            <span className="block font-serif italic font-semibold normal-case tracking-[-0.02em] text-[var(--accent-emerald)] mt-1">
+              Varsini S.
+            </span>
+          </motion.h1>
+
+          {/* Dynamic Animated Profession Title */}
+          <div className="mt-6 mb-7 flex items-center gap-3.5 min-h-[3.25rem]">
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)] hidden sm:inline">
+              Role /
+            </span>
+            <div className="relative h-11 sm:h-12 overflow-hidden flex items-center">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={personalInfo.roles[roleIdx]}
+                  initial={prefersReduced ? { opacity: 0 } : { y: 28, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={prefersReduced ? { opacity: 0 } : { y: -28, opacity: 0 }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  className="font-condensed text-2xl sm:text-4xl font-bold uppercase tracking-[0.06em] text-[var(--text-primary)] flex items-center gap-3"
+                >
+                  <span>{personalInfo.roles[roleIdx]}</span>
+                  <span
+                    className="w-2 h-2 rounded-full inline-block"
+                    style={{ backgroundColor: "var(--accent-emerald)" }}
+                  />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Personal Summary */}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-xl text-base sm:text-lg leading-relaxed text-[var(--text-secondary)] font-normal"
+          >
+            {personalInfo.heroSummary}
+          </motion.p>
+
+          {/* Primary CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-9 flex flex-wrap items-center gap-4"
+          >
+            <MagneticWrapper>
+              <button
+                type="button"
+                onClick={scrollToWork}
+                data-cursor="VIEW WORK"
+                className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-full font-mono text-xs uppercase tracking-[0.18em] font-medium transition-all cursor-pointer shadow-lg"
+                style={{
+                  backgroundColor: "var(--bg-contrast)",
+                  color: "var(--text-on-contrast)",
+                }}
+              >
+                <span>View My Work</span>
+                <ArrowRight
+                  size={15}
+                  className="group-hover:translate-x-1 transition-transform"
+                />
+              </button>
+            </MagneticWrapper>
+
+            <MagneticWrapper>
+              <button
+                type="button"
+                onClick={onOpenEnquiry}
+                data-cursor="CONNECT"
+                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full border font-mono text-xs uppercase tracking-[0.18em] font-medium transition-all cursor-pointer hover:border-[var(--accent-emerald)] hover:text-[var(--accent-emerald)]"
+                style={{
+                  borderColor: "var(--border-strong)",
+                  backgroundColor: "var(--bg-elevated)",
+                  color: "var(--text-primary)",
+                }}
+              >
+                <span>Let&apos;s Connect</span>
+                <ArrowDownRight
+                  size={15}
+                  className="group-hover:translate-x-0.5 group-hover:translate-y-0.5 transition-transform"
+                />
+              </button>
+            </MagneticWrapper>
+          </motion.div>
+
+          {/* Quiet Social & Credential Strip */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.48 }}
+            className="mt-10 pt-6 border-t w-full max-w-xl flex flex-wrap items-center justify-between gap-4"
+            style={{ borderColor: "var(--border-hairline)" }}
+          >
+            <div className="flex items-center gap-5 font-mono text-xs text-[var(--text-muted)]">
+              <a
+                href={personalInfo.github}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-[var(--accent-emerald)] transition-colors"
+              >
+                <Github size={14} />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={personalInfo.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-[var(--accent-emerald)] transition-colors"
+              >
+                <Linkedin size={14} />
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href={personalInfo.resumeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-[var(--accent-emerald)] transition-colors"
+              >
+                <FileText size={14} />
+                <span>Resume</span>
+              </a>
+            </div>
+
+            <button
+              type="button"
+              onClick={scrollToDoors}
+              className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent-emerald)] hover:underline cursor-pointer"
+            >
+              Enter the 4 Doors ↓
+            </button>
+          </motion.div>
         </div>
 
-        {/* Short Summary */}
-        <motion.p
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-2xl text-muted text-base sm:text-lg md:text-xl font-normal leading-relaxed mb-10 px-4"
-        >
-          Final-year Computer Science & Data Analytics student building full-stack applications using React, Node.js, MongoDB and Flask.
-        </motion.p>
+        {/* RIGHT COLUMN: Architectural Portrait + Interactive Pull-Cord Pendant Light */}
+        <div className="lg:col-span-5 flex justify-center lg:justify-end">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.95, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-full max-w-[420px] pt-20 pb-8"
+          >
+            {/* Interactive Hanging Pendant Light & Pull Cord (Pull down to toggle Dark/Light Mode!) */}
+            <div className="absolute -top-6 right-4 sm:right-6 z-30 flex items-start gap-2.5">
+              {/* Subtle Hint Pill */}
+              <div
+                className="hidden sm:flex items-center gap-1.5 mt-11 px-2.5 py-1 rounded-full border font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--text-muted)] shadow-sm pointer-events-none select-none"
+                style={{
+                  backgroundColor: "var(--bg-elevated)",
+                  borderColor: "var(--border-hairline)",
+                }}
+              >
+                <span>{theme === "light" ? "Pull down for dark" : "Pull down for light"}</span>
+              </div>
 
-        {/* Action Buttons (CTAs) */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-wrap items-center justify-center gap-4 px-4"
-        >
-          <a
-            href="#contact"
-            onClick={scrollToContact}
-            className="px-6 py-3 rounded-full font-semibold text-sm bg-white text-bg-dark hover:bg-neutral-200 transition-colors shadow-[0_0_30px_rgba(255,255,255,0.1)] cursor-pointer"
-          >
-            Get In Touch
-          </a>
-          <a
-            href="mailto:kavyasenthil505@gmail.com"
-            className="flex items-center gap-2 px-5 py-3 rounded-full font-semibold text-sm text-white bg-white/[0.03] border border-white/[0.08] hover:bg-white/[0.08] hover:border-white/[0.15] transition-all cursor-pointer"
-          >
-            <Mail size={16} className="text-muted" />
-            Email
-          </a>
-          <a
-            href="https://github.com/KavyaVarsini"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-2 px-5 py-3 rounded-full font-semibold text-sm text-white bg-white/[0.03] border border-white/[0.08] hover:bg-white/[0.08] hover:border-white/[0.15] transition-all cursor-pointer"
-          >
-            <Github size={16} className="text-muted" />
-            GitHub
-          </a>
-          <a
-            href="https://www.linkedin.com/in/kavya-varsini-s-54b057321/"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-2 px-5 py-3 rounded-full font-semibold text-sm text-white bg-white/[0.03] border border-white/[0.08] hover:bg-white/[0.08] hover:border-white/[0.15] transition-all cursor-pointer"
-          >
-            <Linkedin size={16} className="text-muted" />
-            LinkedIn
-          </a>
-          <a
-            href="/resume.pdf"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-2 px-5 py-3 rounded-full font-semibold text-sm text-white bg-white/[0.03] border border-white/[0.08] hover:bg-white/[0.08] hover:border-white/[0.15] transition-all cursor-pointer"
-          >
-            <FileText size={16} className="text-muted" />
-            Resume
-          </a>
-        </motion.div>
+              <div className="relative flex flex-col items-center">
+                {/* Suspension Cord */}
+                <div className="w-[1.5px] h-10 bg-[var(--accent-silver)] opacity-80" />
+
+                {/* Brass/Silver Socket Collar */}
+                <div
+                  className="w-3.5 h-2.5 rounded-t-sm border"
+                  style={{
+                    backgroundColor: "var(--bg-contrast)",
+                    borderColor: "var(--accent-silver)",
+                  }}
+                />
+
+                {/* Pendant Shade */}
+                <div
+                  className="relative w-14 h-6 rounded-t-full border-b-2 shadow-md transition-colors duration-300"
+                  style={{
+                    backgroundColor: theme === "dark" ? "#1C2922" : "var(--bg-contrast)",
+                    borderColor: theme === "dark" ? "#F7D98C" : "var(--accent-emerald)",
+                  }}
+                >
+                  {/* Warm Illuminated Bulb Filament */}
+                  <div
+                    className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-2 rounded-b-full transition-all duration-300 ${
+                      theme === "dark"
+                        ? "bg-[#FFE7A3] shadow-[0_6px_28px_rgba(255,231,163,1)]"
+                        : "bg-[#F5DDA9] shadow-[0_4px_14px_rgba(245,221,169,0.75)]"
+                    }`}
+                  />
+                </div>
+
+                {/* Warm Light Cone onto Portrait */}
+                <div
+                  aria-hidden="true"
+                  className={`w-44 h-48 -mt-1 blur-xl pointer-events-none transition-opacity duration-500 ${
+                    theme === "dark" ? "opacity-45" : "opacity-15"
+                  } ${justToggled ? "opacity-70" : ""}`}
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(255,228,158,0.95) 0%, rgba(52,179,132,0.22) 55%, transparent 100%)",
+                    clipPath: "polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%)",
+                  }}
+                />
+
+                {/* Interactive Draggable Beaded Pull-Chain Switch */}
+                <div className="absolute top-[68px] right-2 flex flex-col items-center">
+                  {/* Dynamic Stretching Chain */}
+                  <motion.div
+                    style={{ height: cordHeight }}
+                    className="w-[2px] border-l-2 border-dotted border-[var(--accent-silver)] pointer-events-none"
+                  />
+
+                  {/* Draggable / Clickable Brass Pull Knob */}
+                  <motion.button
+                    type="button"
+                    drag={prefersReduced ? false : "y"}
+                    dragConstraints={{ top: 0, bottom: 52 }}
+                    dragElastic={0.18}
+                    dragSnapToOrigin
+                    onDrag={handlePullDrag}
+                    onDragEnd={handlePullDragEnd}
+                    onClick={handlePullClick}
+                    whileHover={{ scale: 1.15 }}
+                    whileTap={{ scale: 0.95 }}
+                    aria-label={`Pull light switch to change to ${
+                      theme === "light" ? "dark" : "light"
+                    } theme`}
+                    data-cursor="PULL SWITCH"
+                    className="group relative -mt-1 w-5 h-7 rounded-full border-2 flex items-center justify-center shadow-md cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-emerald)]"
+                    style={{
+                      y: smoothPullY,
+                      backgroundColor: theme === "dark" ? "#F7D98C" : "var(--bg-contrast)",
+                      borderColor: "var(--accent-emerald)",
+                    }}
+                    title="Pull down or click to switch Dark / Light theme"
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{
+                        backgroundColor: theme === "dark" ? "#0B100E" : "#F6F3EC",
+                      }}
+                    />
+                  </motion.button>
+                </div>
+              </div>
+            </div>
+
+            {/* Offset Architectural Frame Backing */}
+            <div
+              aria-hidden="true"
+              className="absolute top-24 -left-4 right-6 bottom-10 rounded-t-[190px] rounded-b-2xl border pointer-events-none"
+              style={{
+                borderColor: "var(--accent-emerald)",
+                opacity: 0.35,
+              }}
+            />
+
+            {/* Main Arched Portrait Vessel */}
+            <motion.div
+              style={{ y: portraitY }}
+              className="relative rounded-t-[200px] rounded-b-2xl overflow-hidden border shadow-[var(--shadow-editorial)]"
+            >
+              <div
+                className="relative aspect-[4/5] w-full overflow-hidden"
+                style={{
+                  backgroundColor: "var(--bg-secondary)",
+                  borderColor: "var(--border-strong)",
+                }}
+              >
+                <img
+                  src={portraitImg}
+                  alt="Kavya Varsini S — Full Stack Developer and Data Analyst"
+                  className="w-full h-full object-cover object-top scale-[1.03] transition-transform duration-700 hover:scale-[1.06]"
+                />
+                {/* Subtle Warm Vignette */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(11,16,14,0.08) 0%, transparent 45%, rgba(11,16,14,0.78) 100%)",
+                  }}
+                />
+
+                {/* Bottom Portrait Caption (Clear of external badge) */}
+                <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-3 text-[#F6F3EC]">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#84A98C]">
+                      KPR College · 2024–2027
+                    </p>
+                    <p className="font-serif italic text-xl leading-tight">
+                      B.Sc. CS &amp; Data Analytics
+                    </p>
+                  </div>
+                  <div className="px-3 py-1 rounded-full bg-[#0B100E]/80 border border-[#F6F3EC]/20 backdrop-blur-md font-mono text-[11px] font-semibold text-[#34B384] shrink-0">
+                    8.92 CGPA
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Cleanly Positioned Focus Badge Below Portrait (Zero Overlap) */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.45 }}
+              className="mt-5 mx-auto sm:mx-0 inline-flex items-center gap-3 px-4 py-2.5 rounded-xl border shadow-[var(--shadow-card)]"
+              style={{
+                backgroundColor: "var(--bg-elevated)",
+                borderColor: "var(--border-hairline)",
+              }}
+            >
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: "var(--accent-emerald)" }}
+              />
+              <div>
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)] mr-2">
+                  Focus ·
+                </span>
+                <span className="font-sans text-xs font-semibold text-[var(--text-primary)]">
+                  MERN · Python Flask · Data Analytics
+                </span>
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
       </div>
-
-      {/* Floating Indicators */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.5, y: [0, 8, 0] }}
-        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-muted"
-      >
-        <span className="text-[10px] font-mono tracking-widest uppercase">Scroll Down</span>
-        <ArrowDown size={14} className="text-accent" />
-      </motion.div>
     </section>
   );
 }

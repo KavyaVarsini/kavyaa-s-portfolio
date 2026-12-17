@@ -1,36 +1,137 @@
-import { ArrowUp } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowUp, RotateCcw } from "lucide-react";
+import { personalInfo } from "../data/portfolioData";
+import { MagneticWrapper } from "./MagneticButton";
+import BrandLogo from "./BrandLogo";
 
-export default function Footer() {
+interface FooterProps {
+  onReplayIntro: () => void;
+}
+
+const footerNav = [
+  { label: "Home", href: "#home" },
+  { label: "Doors", href: "#doors" },
+  { label: "About", href: "#about" },
+  { label: "Projects", href: "#projects" },
+  { label: "Development", href: "#development" },
+  { label: "Analytics", href: "#analytics" },
+  { label: "Skills", href: "#skills" },
+  { label: "Contact", href: "#contact" },
+];
+
+export default function Footer({ onReplayIntro }: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
-    <footer className="relative py-12 px-6 md:px-8 border-t border-white/[0.04] bg-[#050816] z-10">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-        
-        {/* Logo and Credits */}
-        <div className="flex flex-col items-center md:items-start gap-1">
-          <div className="font-sora text-sm font-bold text-white tracking-wide">
-            KAVYA VARSINI S
+    <footer
+      className="relative py-14 px-5 md:px-10 border-t overflow-hidden"
+      style={{
+        borderColor: "var(--border-hairline)",
+        backgroundColor: "var(--bg-primary)",
+      }}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6 }}
+        className="max-w-7xl mx-auto space-y-10"
+      >
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div className="flex items-center gap-4 text-[var(--text-primary)]">
+            <BrandLogo size={44} className="shrink-0" />
+            <div>
+              <div className="font-condensed text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-[var(--text-primary)]">
+                {personalInfo.name}
+              </div>
+              <p className="font-serif italic text-lg text-[var(--accent-emerald)] mt-0.5">
+                Computer Science · Data Analytics · Full-Stack Engineering
+              </p>
+            </div>
           </div>
-          <p className="text-[11px] text-muted font-mono leading-relaxed">
-            Designed and developed by Kavya Varsini S &copy; 2026. All rights reserved.
-          </p>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onReplayIntro}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors cursor-pointer"
+              style={{ borderColor: "var(--border-hairline)" }}
+            >
+              <RotateCcw size={12} />
+              <span>Replay Intro</span>
+            </button>
+
+            <MagneticWrapper>
+              <button
+                type="button"
+                onClick={scrollToTop}
+                aria-label="Back to top"
+                data-cursor="TOP"
+                className="w-11 h-11 rounded-full border flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--accent-emerald)] hover:text-[var(--accent-emerald)] transition-colors cursor-pointer"
+                style={{
+                  borderColor: "var(--border-strong)",
+                  backgroundColor: "var(--bg-elevated)",
+                }}
+              >
+                <ArrowUp size={17} />
+              </button>
+            </MagneticWrapper>
+          </div>
         </div>
 
-
-
-        {/* Scroll To Top */}
-        <button
-          onClick={scrollToTop}
-          className="w-9 h-9 rounded-full bg-white/[0.03] border border-white/[0.08] hover:bg-white/[0.08] hover:border-white/[0.15] transition-all flex items-center justify-center text-muted hover:text-white cursor-pointer"
-          aria-label="Back to top"
+        {/* Navigation + Social Links */}
+        <div
+          className="pt-8 border-t flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+          style={{ borderColor: "var(--border-hairline)" }}
         >
-          <ArrowUp size={16} />
-        </button>
-        
-      </div>
+          <nav
+            aria-label="Footer Navigation"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2"
+          >
+            {footerNav.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.querySelector(item.href)?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--text-muted)] hover:text-[var(--accent-emerald)] transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex flex-wrap items-center gap-5 font-mono text-xs text-[var(--text-muted)]">
+            <a
+              href={personalInfo.github}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-[var(--accent-emerald)] transition-colors"
+            >
+              GitHub
+            </a>
+            <a
+              href={personalInfo.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-[var(--accent-emerald)] transition-colors"
+            >
+              LinkedIn
+            </a>
+            <a
+              href={`mailto:${personalInfo.email}`}
+              className="hover:text-[var(--accent-emerald)] transition-colors"
+            >
+              Email
+            </a>
+            <span>&copy; 2026 {personalInfo.shortName}</span>
+          </div>
+        </div>
+      </motion.div>
     </footer>
   );
 }

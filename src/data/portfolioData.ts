@@ -1,0 +1,403 @@
+export interface ProjectItem {
+  id: string;
+  index: string;
+  title: string;
+  shortTitle: string;
+  tagline: string;
+  category: string;
+  year: string;
+  layoutStyle: "editorial" | "gallery" | "lookbook";
+  summary: string;
+  description: string;
+  architectureNote: string;
+  stack: string[];
+  features: string[];
+  impactMetric?: string;
+  github: string;
+  live?: string;
+  previewType: "shopsphere" | "powerloom" | "femmora";
+  accentTone: string;
+}
+
+export interface EducationItem {
+  year: string;
+  degree: string;
+  institution: string;
+  score: string;
+  description: string;
+}
+
+export interface ExperienceItem {
+  role: string;
+  company: string;
+  location: string;
+  duration: string;
+  highlights: string[];
+  skills: string[];
+}
+
+export interface PublicationItem {
+  title: string;
+  category: "Book Chapter" | "Conference Paper";
+  venue: string;
+  year: string;
+  description: string;
+}
+
+export interface CertificationItem {
+  title: string;
+  issuer: string;
+  date: string;
+  credentialId: string;
+  skillsAcquired: string[];
+  pdfUrl: string;
+}
+
+export interface AchievementItem {
+  title: string;
+  category: string;
+  metric: string;
+  description: string;
+}
+
+export interface SkillCluster {
+  id: "Programming" | "Data Analytics" | "Web Development" | "Databases" | "Tools & Platforms";
+  label: string;
+  subtitle: string;
+  items: { name: string; context: string }[];
+}
+
+export const personalInfo = {
+  name: "Kavya Varsini S",
+  displayName: "KAVYA VARSINI",
+  shortName: "Kavya Varsini",
+  monogram: "KV",
+  status: "Available for Internships & Software Roles",
+  location: "Tirupur, Tamil Nadu, India",
+  email: "kavyasenthil505@gmail.com",
+  phone: "+91 9488722250",
+  github: "https://github.com/KavyaVarsini",
+  linkedin: "https://www.linkedin.com/in/kavya-varsini-s-54b057321/",
+  resumeUrl: "/resume.pdf",
+  roles: [
+    "Full Stack Developer",
+    "Data Analyst",
+    "AI Enthusiast",
+    "UI/UX Enthusiast",
+  ],
+  heroSummary:
+    "Computer Science & Data Analytics student (8.92 CGPA) building full-stack MERN & Flask web applications, AI-assisted workflows, and scalable, user-focused software solutions.",
+  aboutNarrative: {
+    whoIAm:
+      "I am Kavya Varsini S, a Computer Science & Data Analytics undergraduate at KPR College of Arts Science and Research (2024–2027), focused on turning clean software architecture and data analysis into practical, user-focused web applications.",
+    problemSolving:
+      "With a strong foundation in Object-Oriented Programming, Data Structures, Algorithms, and problem solving—and experience securing 3rd place among 50 teams at KPRCAS Internal Hackathon—I approach challenges through structured design, debugging clarity, and measurable impact.",
+    whatIBuild:
+      "My work spans MERN stack applications (MongoDB, Express.js, React.js, Node.js), Python Flask & SQLite operational monitoring platforms, and AI-assisted data analysis and debugging workflows.",
+    aspirations:
+      "I am eager to contribute to practical, scalable software products in Software Development or Data Analytics roles and internships while continuing to grow alongside strong engineering teams.",
+  },
+  speechNotes: [
+    "8.92 Aggregate · B.Sc. CS with Data Analytics",
+    "3rd Place among 50 teams · Internal Hackathon, KPRCAS",
+    "MERN Stack Intern @ Sparkout Tech Solutions",
+    "Published researcher in Sustainable & Generative AI",
+  ],
+};
+
+export const educationTimeline: EducationItem[] = [
+  {
+    year: "2024 – 2027",
+    degree: "B.Sc. Computer Science with Data Analytics",
+    institution: "KPR College of Arts Science and Research",
+    score: "8.92 Aggregate",
+    description:
+      "Specializing in full-stack software engineering, data analysis, Object-Oriented Programming, Data Structures, Algorithms, and database systems.",
+  },
+  {
+    year: "Graduated 2024",
+    degree: "Higher Secondary Certificate (HSC)",
+    institution: "MS.Vidyalaya Matriculation Higher Secondary School",
+    score: "96% · Double Centum",
+    description:
+      "Focused on Mathematics, Computer Applications, and Economics—securing 100/100 centums in both Computer Applications and Economics.",
+  },
+  {
+    year: "Graduated 2022",
+    degree: "Secondary School Leaving Certificate (SSLC)",
+    institution: "MS.Vidyalaya Matriculation Higher Secondary School",
+    score: "93%",
+    description:
+      "Built core foundations in mathematics, general sciences, and introductory programming logic.",
+  },
+];
+
+export const experiences: ExperienceItem[] = [
+  {
+    role: "MERN Stack Intern",
+    company: "Sparkout Tech Solutions Pvt. Ltd.",
+    location: "Remote / Coimbatore, India",
+    duration: "06/2026 – 07/2026",
+    highlights: [
+      "Developed full-stack web applications using MongoDB, Express.js, React.js, and Node.js.",
+      "Designed responsive user interfaces and integrated REST APIs.",
+      "Performed CRUD operations with MongoDB.",
+      "Used Git & GitHub for version control and project management.",
+    ],
+    skills: ["MongoDB", "Express.js", "React.js", "Node.js", "REST APIs", "Git", "GitHub"],
+  },
+];
+
+export const projects: ProjectItem[] = [
+  {
+    id: "powerloom",
+    index: "01",
+    title: "Centralized Power Loom Production & Shift Monitoring System",
+    shortTitle: "Power Loom Monitor",
+    tagline: "Web-Based Production, Worker & Shift Operations Platform",
+    category: "Featured · Flask & SQLite",
+    year: "2026",
+    layoutStyle: "editorial",
+    summary:
+      "Developed a web-based production monitoring system using Flask, SQLite, HTML, CSS, and JavaScript to manage workers, shifts, and daily production operations.",
+    description:
+      "Engineered to centralize industrial power loom operations, this Flask and SQLite application manages worker tracking, shift scheduling, salary management, and daily production logging inside a structured authenticated portal.",
+    architectureNote:
+      "Authenticated HTML/CSS/JS UI -> Flask Route & Shift Engine (Python) -> Worker & Production Log Aggregator -> Relational Schema (SQLite).",
+    stack: ["Flask (Python)", "SQLite", "HTML5", "CSS3", "JavaScript", "Shift Scheduling"],
+    features: [
+      "Worker & Shift Management Engine",
+      "Daily Production & Loom Tracking",
+      "Interactive Analytics & CSV Exports",
+      "SQLite Production & Salary Audit Logs",
+    ],
+    impactMetric: "Featured Resume Build",
+    github: "https://github.com/KavyaVarsini/powerloom_salary_management",
+    live: "https://kavyasenthil05.pythonanywhere.com/login",
+    previewType: "powerloom",
+    accentTone: "#0E6B4E",
+  },
+  {
+    id: "shopsphere",
+    index: "02",
+    title: "ShopSphere",
+    shortTitle: "ShopSphere",
+    tagline: "High-Performance Full-Stack Commerce Architecture",
+    category: "MERN Stack · E-Commerce",
+    year: "2026",
+    layoutStyle: "gallery",
+    summary:
+      "An end-to-end e-commerce platform built on the MERN stack with JWT authentication middleware, dynamic catalog filtering, cart state management, and order processing APIs.",
+    description:
+      "ShopSphere is a complete software architecture for digital shopping. Engineered with React.js on the client and Node.js + Express.js backed by MongoDB on the server, it separates authentication middlewares, product management endpoints, persistent cart operations, and shipping/order workflows.",
+    architectureNote:
+      "Client SPA (React) -> JWT Auth & Validation Middleware (Express) -> RESTful Order/Cart Controllers (Node.js) -> Indexed Collections (MongoDB).",
+    stack: ["MongoDB", "Express.js", "React.js", "Node.js", "REST APIs", "JWT Auth"],
+    features: [
+      "Secure User Auth & JWT Middleware",
+      "Dynamic Product Catalog Filter",
+      "Advanced Persistent Cart Management",
+      "Order Processing & Shipping APIs",
+    ],
+    github: "https://github.com/KavyaVarsini/shopsphere",
+    live: "https://shopsphere-livid-gamma.vercel.app/",
+    previewType: "shopsphere",
+    accentTone: "#6E8B74",
+  },
+  {
+    id: "femmora",
+    index: "03",
+    title: "Femmora",
+    shortTitle: "Femmora",
+    tagline: "Responsive Fashion E-Commerce Frontend Experience",
+    category: "Frontend UI/UX · Fashion Retail",
+    year: "2025",
+    layoutStyle: "lookbook",
+    summary:
+      "A responsive client-side fashion e-commerce interface engineered with semantic HTML5, CSS3, Bootstrap, and vanilla JavaScript featuring real-time product search and interactive cart flows.",
+    description:
+      "Femmora focuses on editorial clarity and cross-device responsiveness for modern fashion retail. Built without heavy frontend frameworks, it delivers instant real-time catalog filtering, interactive cart drawer interactions, and clean semantic markup.",
+    architectureNote:
+      "Semantic HTML5 Layout -> Responsive Bootstrap Grid + Custom CSS3 -> Vanilla JS State & Real-Time Filter Engine.",
+    stack: ["Bootstrap", "JavaScript", "HTML5", "CSS3", "Responsive UI"],
+    features: [
+      "Real-Time Product Search UI",
+      "Interactive Client Cart Module",
+      "Cross-Browser Responsive Layout",
+      "SEO-Compliant Semantic Structure",
+    ],
+    github: "https://github.com/KavyaVarsini/femmora-frontend",
+    live: "https://femmora-frontend.vercel.app/",
+    previewType: "femmora",
+    accentTone: "#8D7B68",
+  },
+];
+
+export const publications: PublicationItem[] = [
+  {
+    title: "Sustainable AI and Green Data Analytics",
+    category: "Book Chapter",
+    venue: "Research & Development Publication",
+    year: "2024",
+    description:
+      "Authored a scholarly book chapter examining energy-aware engineering architectures, optimized server workloads for neural model training, and sustainable data structures in cloud computing.",
+  },
+  {
+    title: "Generative AI in Analytical Era",
+    category: "Conference Paper",
+    venue: "Presented at ICBAIC'24",
+    year: "2024",
+    description:
+      "Authored and presented a peer-reviewed conference paper detailing how large language models integrate into modern data pipelines, model calibration workflows, and enterprise analytics.",
+  },
+];
+
+export const certifications: CertificationItem[] = [
+  {
+    title: "AI Tools and ChatGPT Workshop",
+    issuer: "be10x",
+    date: "Apr 2026",
+    credentialId: "BE10X-AI-8831",
+    skillsAcquired: ["AI Data Analysis", "Content Creation", "Code Debugging"],
+    pdfUrl: "/be10x_cert.pdf",
+  },
+  {
+    title: "Web Development Fundamentals",
+    issuer: "IBM SkillsBuild · Naan Mudhalvan",
+    date: "Nov 2025",
+    credentialId: "NMO2526ABRU34598843332",
+    skillsAcquired: ["HTML5", "CSS3", "Responsive Design", "Web Fundamentals"],
+    pdfUrl: "/ibm_cert.pdf",
+  },
+  {
+    title: "Data Analytics Job Simulation",
+    issuer: "Deloitte (via Forage)",
+    date: "Jan 2026",
+    credentialId: "kK8vZYTZxRkmouL3T",
+    skillsAcquired: ["Data Analysis", "Forensic Technology", "Enterprise Analytics"],
+    pdfUrl: "/deloitte_data_analytics.pdf",
+  },
+  {
+    title: "UX Design Introduction Job Simulation",
+    issuer: "Lloyds Banking Group (via Forage)",
+    date: "Jan 2026",
+    credentialId: "4RqgSbtQ7FDR2EFx7",
+    skillsAcquired: ["Competitive Analysis", "Customer Research", "Survey Design"],
+    pdfUrl: "/lloyds_ux_design.pdf",
+  },
+  {
+    title: "Problem Solving (Basic)",
+    issuer: "HackerRank",
+    date: "2026",
+    credentialId: "BEC8430AD632",
+    skillsAcquired: ["Algorithms", "Data Structures", "Logic Building"],
+    pdfUrl: "/hackerrank_problem_solving.pdf",
+  },
+  {
+    title: "Java (Basic)",
+    issuer: "HackerRank",
+    date: "2026",
+    credentialId: "24605857658B",
+    skillsAcquired: ["Java", "OOP Concepts", "Syntax Fundamentals"],
+    pdfUrl: "/hackerrank_java.pdf",
+  },
+];
+
+export const achievements: AchievementItem[] = [
+  {
+    title: "3rd Place – Internal Hackathon, KPRCAS",
+    category: "KPRCAS Hackathon · 50 Teams",
+    metric: "3rd / 50 Teams",
+    description:
+      "Secured 3rd place among 50 teams as part of a team, contributing to the development and presentation of our solution.",
+  },
+  {
+    title: "Certificate of Proficiency — Highest Academic Performer",
+    category: "B.Sc. CSDA · KPR College",
+    metric: "8.92 Aggregate",
+    description:
+      "Recognized with the Certificate of Proficiency as Highest Academic Performer in B.Sc. Computer Science with Data Analytics.",
+  },
+  {
+    title: "Centum in Computer Applications & Economics",
+    category: "XII Standard · MS.Vidyalaya",
+    metric: "100 / 100 × 2",
+    description:
+      "Achieved perfect 100% scores in both Computer Applications and Economics with a 96% HSC aggregate.",
+  },
+  {
+    title: "Fixit@KPRCAS — 24-Hour Intra-Collegiate Hackathon",
+    category: "Co-Curricular Innovation",
+    metric: "Team Lead",
+    description:
+      "Participated in 24-hour rapid prototyping, coordinating full-stack API architecture and presentation.",
+  },
+  {
+    title: "Regional Kho Kho Tournament Winner",
+    category: "Athletics & Teamwork · MSV",
+    metric: "Gold Medal",
+    description:
+      "Won Gold in Kho Kho tournaments; also active in PIX Club, Cookery Club, and blood donation camp.",
+  },
+];
+
+export const skillClusters: SkillCluster[] = [
+  {
+    id: "Programming",
+    label: "Programming",
+    subtitle: "Core languages & computer science foundations",
+    items: [
+      { name: "Python", context: "Flask backend, data analysis & operational scripting" },
+      { name: "Java", context: "HackerRank certified · OOP & problem solving" },
+      { name: "JavaScript", context: "ES6+ full-stack & interactive web engineering" },
+      { name: "Object-Oriented Programming", context: "Modular class & system architecture" },
+      { name: "Data Structures & Algorithms", context: "HackerRank Problem Solving certified" },
+    ],
+  },
+  {
+    id: "Data Analytics",
+    label: "Data Analytics",
+    subtitle: "Applied analytics, AI workflows & research",
+    items: [
+      { name: "Data Analysis", context: "Deloitte Job Simulation & quantitative coursework" },
+      { name: "AI-Assisted Development & Debugging", context: "be10x certified · code debugging & productivity" },
+      { name: "AI Tools for Data Analysis", context: "Automated insight extraction & content workflows" },
+      { name: "Forensic Technology", context: "Deloitte Forage enterprise auditing tasks" },
+      { name: "Sustainable & Generative AI", context: "ICBAIC'24 conference paper & book chapter" },
+      { name: "User & Competitive Research", context: "Lloyds Banking Group UX simulation" },
+    ],
+  },
+  {
+    id: "Web Development",
+    label: "Web Development",
+    subtitle: "Full-stack interfaces & RESTful backends",
+    items: [
+      { name: "React.js", context: "Component SPAs · ShopSphere & Sparkout internship" },
+      { name: "Node.js", context: "Server runtime & asynchronous APIs" },
+      { name: "Express.js", context: "REST routing & JWT auth middleware" },
+      { name: "Flask", context: "Python web system for Power Loom monitoring" },
+      { name: "HTML, CSS & Bootstrap", context: "Responsive UI design · IBM SkillsBuild & Femmora" },
+      { name: "REST APIs & MERN Stack", context: "End-to-end CRUD & full-stack integration" },
+    ],
+  },
+  {
+    id: "Databases",
+    label: "Databases",
+    subtitle: "Relational & document persistence",
+    items: [
+      { name: "MongoDB", context: "Document schemas & CRUD at Sparkout & ShopSphere" },
+      { name: "SQLite", context: "Embedded relational store for Power Loom logs" },
+      { name: "SQL & Database Modeling", context: "Normalized schemas, joins & audit queries" },
+    ],
+  },
+  {
+    id: "Tools & Platforms",
+    label: "Tools & Platforms",
+    subtitle: "Workflow, version control & collaboration",
+    items: [
+      { name: "Git & GitHub", context: "Branching, collaboration & source hosting" },
+      { name: "VS Code", context: "Primary full-stack development workspace" },
+      { name: "Problem Solving", context: "Structured debugging & hackathon execution" },
+    ],
+  },
+];

@@ -1,258 +1,192 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Mail, Github, Linkedin, MapPin, Send, CheckCircle, FileText } from "lucide-react";
+import { motion } from "framer-motion";
+import { Mail, Github, Linkedin, MapPin, Phone, FileText, ArrowUpRight, Sparkles } from "lucide-react";
+import { personalInfo } from "../data/portfolioData";
+import { MagneticWrapper } from "./MagneticButton";
 
-export default function Contact() {
-  const [formState, setFormState] = useState({ name: "", email: "", message: "" });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+interface ContactProps {
+  onOpenEnquiry: () => void;
+}
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formState.name || !formState.email || !formState.message) return;
-
-    setIsSubmitting(true);
-
-    fetch("https://formsubmit.co/ajax/kavyasenthil505@gmail.com", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify({
-        name: formState.name,
-        email: formState.email,
-        message: formState.message
-      })
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        setIsSubmitting(false);
-        if (data.success === "true" || data.success === true) {
-          setIsSuccess(true);
-          setFormState({ name: "", email: "", message: "" });
-          
-          // Reset success state after 5 seconds
-          setTimeout(() => setIsSuccess(false), 5000);
-        } else {
-          alert("Something went wrong. Please try again.");
-        }
-      })
-      .catch((err) => {
-        setIsSubmitting(false);
-        console.error("Form submission error:", err);
-        alert("An error occurred. Please email me directly at kavyasenthil505@gmail.com");
-      });
-  };
-
+export default function Contact({ onOpenEnquiry }: ContactProps) {
   return (
-    <section id="contact" className="relative py-24 px-6 md:px-8 border-t border-white/[0.04] bg-[#070b1e]/30">
-      {/* Glow background elements */}
-      <div className="absolute top-1/2 right-1/4 w-[300px] h-[300px] bg-accent/5 rounded-full blur-[100px] pointer-events-none" />
-
+    <section
+      id="contact"
+      className="relative py-24 md:py-32 px-5 md:px-10 border-t overflow-hidden"
+      style={{
+        borderColor: "var(--border-hairline)",
+        backgroundColor: "var(--bg-secondary)",
+      }}
+    >
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col items-center text-center mb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Left Oversized Editorial Call-to-Action */}
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6 }}
-            className="text-xs font-mono text-accent uppercase tracking-widest mb-3"
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.7 }}
+            className="lg:col-span-7 space-y-6"
           >
-            Get in touch
+            <p className="font-mono text-xs uppercase tracking-[0.26em] text-[var(--accent-emerald)]">
+              Section 10 · Contact &amp; Enquiries
+            </p>
+
+            <h2 className="font-condensed text-5xl sm:text-6xl md:text-7xl font-extrabold uppercase tracking-tight text-[var(--text-primary)] leading-[0.9]">
+              LET&apos;S BUILD{" "}
+              <span className="font-serif italic font-semibold normal-case text-[var(--accent-emerald)] block sm:inline">
+                SOMETHING
+              </span>{" "}
+              MEANINGFUL.
+            </h2>
+
+            <p className="max-w-xl text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
+              Open to Software Development &amp; Data Analytics internships, full-stack collaborations, and engineering conversations. Launch the interactive enquiry modal or reach out directly.
+            </p>
+
+            <div className="pt-2 flex flex-wrap items-center gap-4">
+              <MagneticWrapper>
+                <button
+                  type="button"
+                  onClick={onOpenEnquiry}
+                  data-cursor="OPEN FORM"
+                  className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full font-mono text-xs uppercase tracking-[0.18em] text-[#F6F3EC] shadow-lg cursor-pointer transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: "var(--accent-emerald)" }}
+                >
+                  <Sparkles size={14} />
+                  <span>Open Project Enquiry</span>
+                </button>
+              </MagneticWrapper>
+
+              <MagneticWrapper>
+                <a
+                  href={`mailto:${personalInfo.email}`}
+                  className="inline-flex items-center gap-2 px-6 py-4 rounded-full border font-mono text-xs uppercase tracking-[0.16em] text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors"
+                  style={{
+                    borderColor: "var(--border-strong)",
+                    backgroundColor: "var(--bg-elevated)",
+                  }}
+                >
+                  <Mail size={14} />
+                  <span>Email Directly</span>
+                </a>
+              </MagneticWrapper>
+            </div>
           </motion.div>
-          <motion.h2
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-sora text-3xl md:text-5xl font-bold tracking-tight text-white mb-4"
-          >
-            Let's Collaborate
-          </motion.h2>
-          <div className="w-12 h-1 bg-accent rounded" />
-        </div>
 
-        {/* Form and Info Columns */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mt-12 items-stretch">
-          {/* Info Card */}
+          {/* Right Contact Dossier */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 flex flex-col justify-between p-8 rounded-2xl glass-panel relative overflow-hidden"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.7, delay: 0.1 }}
+            className="lg:col-span-5 p-7 sm:p-8 rounded-3xl border space-y-6"
+            style={{
+              backgroundColor: "var(--bg-elevated)",
+              borderColor: "var(--border-strong)",
+            }}
           >
-            {/* Visual element */}
-            <div className="absolute -top-12 -left-12 w-32 h-32 bg-accent/10 rounded-full blur-2xl" />
-
-            <div className="space-y-8 relative z-10">
-              <h3 className="font-sora text-2xl font-bold text-white">Contact Information</h3>
-              <p className="text-sm text-muted leading-relaxed">
-                Whether you want to discuss full-stack opportunities, AI integrations, academic collaborations, or just say hello, my inbox is open.
-              </p>
-
-              <div className="space-y-5">
-                {/* Location */}
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-center text-accent">
-                    <MapPin size={18} />
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-mono text-muted uppercase font-bold">Location</div>
-                    <div className="text-sm text-white font-medium">Tirupur, Tamil Nadu, India</div>
+            <div className="space-y-4">
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className="flex items-center justify-between gap-4 pb-4 border-b group"
+                style={{ borderColor: "var(--border-hairline)" }}
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span
+                    className="w-10 h-10 rounded-full border flex items-center justify-center text-[var(--accent-emerald)] shrink-0"
+                    style={{ borderColor: "var(--border-hairline)" }}
+                  >
+                    <Mail size={16} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                      Email
+                    </div>
+                    <div className="text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-emerald)] transition-colors truncate">
+                      {personalInfo.email}
+                    </div>
                   </div>
                 </div>
+                <ArrowUpRight size={15} className="text-[var(--text-muted)] shrink-0" />
+              </a>
 
-                {/* Email */}
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-center text-highlight">
-                    <Mail size={18} />
+              <div
+                className="flex items-center gap-3.5 pb-4 border-b"
+                style={{ borderColor: "var(--border-hairline)" }}
+              >
+                <span
+                  className="w-10 h-10 rounded-full border flex items-center justify-center text-[var(--accent-emerald)] shrink-0"
+                  style={{ borderColor: "var(--border-hairline)" }}
+                >
+                  <Phone size={16} />
+                </span>
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                    Phone
                   </div>
-                  <div>
-                    <div className="text-[10px] font-mono text-muted uppercase font-bold">Email Address</div>
-                    <a href="mailto:kavyasenthil505@gmail.com" className="text-sm text-white hover:text-accent font-medium transition-colors">
-                      kavyasenthil505@gmail.com
-                    </a>
+                  <a
+                    href="tel:+919488722250"
+                    className="text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent-emerald)] transition-colors"
+                  >
+                    {personalInfo.phone}
+                  </a>
+                </div>
+              </div>
+
+              <div
+                className="flex items-center gap-3.5 pb-4 border-b"
+                style={{ borderColor: "var(--border-hairline)" }}
+              >
+                <span
+                  className="w-10 h-10 rounded-full border flex items-center justify-center text-[var(--accent-emerald)] shrink-0"
+                  style={{ borderColor: "var(--border-hairline)" }}
+                >
+                  <MapPin size={16} />
+                </span>
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                    Location
+                  </div>
+                  <div className="text-sm font-medium text-[var(--text-primary)]">
+                    {personalInfo.location}
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Social Links & Resume */}
-            <div className="mt-12 pt-6 border-t border-white/[0.04] space-y-5 relative z-10">
-              <div className="flex gap-4">
-                <a
-                  href="https://github.com/KavyaVarsini"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-10 h-10 rounded-full bg-white/[0.03] border border-white/[0.08] flex items-center justify-center text-muted hover:text-white hover:bg-white/[0.06] hover:border-white/[0.15] transition-all"
-                  aria-label="GitHub"
-                >
-                  <Github size={16} />
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/kavya-varsini-s-54b057321/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-10 h-10 rounded-full bg-white/[0.03] border border-white/[0.08] flex items-center justify-center text-muted hover:text-white hover:bg-white/[0.06] hover:border-white/[0.15] transition-all"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin size={16} />
-                </a>
-              </div>
+            {/* Social Profiles + Resume */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
               <a
-                href="/resume.pdf"
+                href={personalInfo.github}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-mono text-[11px] font-semibold tracking-wider text-white bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:border-white/[0.15] transition-all uppercase cursor-pointer"
+                className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors"
+                style={{ borderColor: "var(--border-hairline)" }}
               >
-                <FileText size={13} className="text-accent" />
-                Download CV / Resume
+                <Github size={14} />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={personalInfo.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors"
+                style={{ borderColor: "var(--border-hairline)" }}
+              >
+                <Linkedin size={14} />
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href={personalInfo.resumeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border font-mono text-xs uppercase tracking-wider text-[var(--accent-emerald)] hover:bg-[var(--accent-emerald-soft)] transition-colors"
+                style={{ borderColor: "var(--accent-emerald)" }}
+              >
+                <FileText size={14} />
+                <span>Resume</span>
               </a>
             </div>
-          </motion.div>
-
-          {/* Interactive Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 p-8 rounded-2xl glass-panel relative"
-          >
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {/* Name */}
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-xs font-mono text-muted uppercase font-bold">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    required
-                    value={formState.name}
-                    onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                    className="w-full bg-[#050816]/50 border border-white/[0.08] focus:border-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-all placeholder:text-muted/40"
-                    placeholder="John Doe"
-                  />
-                </div>
-                {/* Email */}
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-xs font-mono text-muted uppercase font-bold">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    required
-                    value={formState.email}
-                    onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                    className="w-full bg-[#050816]/50 border border-white/[0.08] focus:border-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-all placeholder:text-muted/40"
-                    placeholder="johndoe@example.com"
-                  />
-                </div>
-              </div>
-
-              {/* Message */}
-              <div className="space-y-2">
-                <label htmlFor="message" className="text-xs font-mono text-muted uppercase font-bold">
-                  Your Message
-                </label>
-                <textarea
-                  id="message"
-                  required
-                  rows={5}
-                  value={formState.message}
-                  onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                  className="w-full bg-[#050816]/50 border border-white/[0.08] focus:border-accent rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-all placeholder:text-muted/40 resize-none"
-                  placeholder="Hey, let's talk about the software development project..."
-                />
-              </div>
-
-              {/* Submit / Status Button */}
-              <button
-                type="submit"
-                disabled={isSubmitting || isSuccess}
-                className="w-full h-12 rounded-xl bg-white text-bg-dark font-semibold text-sm hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2 disabled:bg-neutral-800 disabled:text-neutral-500 cursor-pointer"
-              >
-                {isSubmitting ? (
-                  <>
-                    <span className="w-4 h-4 border-2 border-neutral-500 border-t-white rounded-full animate-spin" />
-                    Dispatching...
-                  </>
-                ) : isSuccess ? (
-                  <>
-                    <CheckCircle size={16} className="text-emerald-400" />
-                    Sent Successfully
-                  </>
-                ) : (
-                  <>
-                    <Send size={16} />
-                    Send Message
-                  </>
-                )}
-              </button>
-            </form>
-
-            {/* success dialog confirmation */}
-            <AnimatePresence>
-              {isSuccess && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  className="absolute bottom-1 right-8 left-8 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2.5"
-                >
-                  <CheckCircle size={18} className="text-emerald-400 shrink-0" />
-                  <span className="text-xs text-emerald-300 font-mono">
-                    Message dispatched securely. I'll get back to you shortly!
-                  </span>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </motion.div>
         </div>
       </div>

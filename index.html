@@ -1,46 +1,66 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
+
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2280%22>⚡</text></svg>" />
-    
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
     <!-- Title & SEO Metadata -->
-    <title>Kavya Varsini S | Full Stack Developer & AI Enthusiast</title>
-    <meta name="description" content="Portfolio of Kavya Varsini S, a Full Stack Developer, AI Enthusiast, and Computer Science & Data Analytics student specializing in scalable full-stack web applications and intelligent systems." />
-    <meta name="keywords" content="Kavya Varsini S, Kavya Varsini, Full Stack Developer, AI Enthusiast, Computer Science and Data Analytics, KPR College, ShopSphere, Centralized Power Loom Production Monitoring" />
+    <title>Kavya Varsini S — Full Stack Developer &amp; Data Analyst</title>
+    <meta
+      name="description"
+      content="Portfolio of Kavya Varsini S, a Computer Science &amp; Data Analytics student (8.92 CGPA) building full-stack MERN &amp; Flask applications, analytical systems, and user-focused software solutions."
+    />
+    <meta
+      name="keywords"
+      content="Kavya Varsini S, Kavya Varsini, Full Stack Developer, Data Analyst, AI Enthusiast, UI/UX Enthusiast, Computer Science and Data Analytics, KPR College, ShopSphere, Centralized Power Loom Production Monitoring, Femmora"
+    />
     <meta name="author" content="Kavya Varsini S" />
-    
+
     <!-- OpenGraph Metadata -->
-    <meta property="og:title" content="Kavya Varsini S | Full Stack Developer & AI Enthusiast" />
-    <meta property="og:description" content="Explore Kavya Varsini's computer science portfolio featuring MERN stack, Flask, and AI systems." />
+    <meta property="og:title" content="Kavya Varsini S — Full Stack Developer &amp; Data Analyst" />
+    <meta
+      property="og:description"
+      content="Interactive creative developer and data analytics portfolio of Kavya Varsini S featuring MERN stack, Python Flask, data analytics, and published AI research."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://github.com/KavyaVarsini" />
-    
+
     <!-- Twitter Metadata -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Kavya Varsini S | Full Stack Developer & AI Enthusiast" />
-    <meta name="twitter:description" content="Explore Kavya Varsini's computer science portfolio featuring MERN stack, Flask, and AI systems." />
-    
-    <!-- Web Fonts -->
+    <meta name="twitter:title" content="Kavya Varsini S — Full Stack Developer &amp; Data Analyst" />
+    <meta
+      name="twitter:description"
+      content="Interactive creative developer and data analytics portfolio of Kavya Varsini S."
+    />
+
+    <!-- Editorial & Architectural Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    
-    <!-- Custom styling to prevent FOUC & enforce background color -->
-    <style>
-      html, body {
-        background-color: #050816;
-        color: #F8FAFC;
-        margin: 0;
-        padding: 0;
-        overflow-x: hidden;
-      }
-    </style>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Apply persisted theme before first paint to prevent FOUC -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("kavya-theme");
+          var theme = saved === "dark" || saved === "light" ? saved : "light";
+          document.documentElement.setAttribute("data-theme", theme);
+          if (theme === "dark") {
+            document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#050816] text-[#F8FAFC] antialiased">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
