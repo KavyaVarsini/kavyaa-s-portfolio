@@ -324,16 +324,6 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
                       </p>
                     </div>
                   </div>
-
-                  {/* Machine-Readable Editorial Footer */}
-                  <div className="pt-3 border-t border-[#141B17]/10 font-mono text-[9.5px] tracking-[0.14em] text-[#607066] leading-relaxed select-none overflow-hidden">
-                    <div className="truncate">
-                      F&lt;IND&lt;&lt;VARSINI&lt;&lt;KAVYA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
-                    </div>
-                    <div className="truncate">
-                      KV2026CSDA&lt;892&lt;TUP&lt;MERN&lt;FLASK&lt;ANALYTICS&lt;&lt;
-                    </div>
-                  </div>
                 </div>
 
                 {/* RIGHT PAGE: Visitor Check-In Form */}
