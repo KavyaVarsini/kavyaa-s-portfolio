@@ -1,6 +1,15 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Briefcase, Calendar, CheckCircle2, Code2, Database, Layers, Terminal } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  Briefcase,
+  Calendar,
+  CheckCircle2,
+  Code2,
+  Database,
+  Layers,
+  Terminal,
+  Activity,
+} from "lucide-react";
 import { experiences } from "../data/portfolioData";
 
 interface StackLayer {
@@ -10,57 +19,156 @@ interface StackLayer {
   technologies: { name: string; usage: string }[];
 }
 
+interface ProjectPipeline {
+  id: string;
+  name: string;
+  subtitle: string;
+  nodes: {
+    stage: string;
+    tech: string;
+    detail: string;
+    targetLayerId: string;
+  }[];
+}
+
+const projectPipelines: ProjectPipeline[] = [
+  {
+    id: "powerloom",
+    name: "Power Loom Monitor",
+    subtitle: "Flask · SQLite Operational System",
+    nodes: [
+      {
+        stage: "01 · Client UI",
+        tech: "HTML5 · CSS3 · JS",
+        detail: "Shift dashboard, worker logs & CSV exports",
+        targetLayerId: "frameworks",
+      },
+      {
+        stage: "02 · API & Logic",
+        tech: "Python · Flask",
+        detail: "Auth sessions, shift scheduling & salary rules",
+        targetLayerId: "languages",
+      },
+      {
+        stage: "03 · Persistence",
+        tech: "SQLite",
+        detail: "Relational shift, worker & production tables",
+        targetLayerId: "databases",
+      },
+    ],
+  },
+  {
+    id: "shopsphere",
+    name: "ShopSphere",
+    subtitle: "MERN Stack E-Commerce",
+    nodes: [
+      {
+        stage: "01 · Client UI",
+        tech: "React.js",
+        detail: "Dynamic catalog filter & cart state UI",
+        targetLayerId: "frameworks",
+      },
+      {
+        stage: "02 · API & Auth",
+        tech: "Node.js · Express · JWT",
+        detail: "RESTful endpoints & token guard middleware",
+        targetLayerId: "tooling",
+      },
+      {
+        stage: "03 · Persistence",
+        tech: "MongoDB",
+        detail: "Indexed users, products, cart & orders",
+        targetLayerId: "databases",
+      },
+    ],
+  },
+  {
+    id: "femmora",
+    name: "Femmora",
+    subtitle: "Responsive Fashion UI",
+    nodes: [
+      {
+        stage: "01 · Layout",
+        tech: "HTML5 · Bootstrap",
+        detail: "Responsive mobile-first retail storefront",
+        targetLayerId: "frameworks",
+      },
+      {
+        stage: "02 · Client Logic",
+        tech: "JavaScript (ES6+)",
+        detail: "Real-time search & interactive cart drawer",
+        targetLayerId: "languages",
+      },
+      {
+        stage: "03 · Standards",
+        tech: "Git · GitHub · SEO",
+        detail: "Semantic structure & Vercel deployment",
+        targetLayerId: "tooling",
+      },
+    ],
+  },
+];
+
 const architectureLayers: StackLayer[] = [
   {
     id: "languages",
     label: "01 · Programming Languages",
-    summary: "Strong multi-paradigm foundation across systems, object-oriented, and web scripting languages.",
+    summary:
+      "Strong multi-paradigm foundation across Python, Java, JavaScript, and structured problem solving.",
     technologies: [
       { name: "JavaScript (ES6+)", usage: "ShopSphere, Femmora, Sparkout MERN apps" },
       { name: "Python", usage: "Flask scheduling engine & analytics pipelines" },
       { name: "Java", usage: "HackerRank certified · OOP & algorithmic design" },
-      { name: "C / C++", usage: "Core CS, Data Structures & memory fundamentals" },
+      { name: "OOP & DSA", usage: "Clean modular architecture & problem solving" },
     ],
   },
   {
     id: "frameworks",
     label: "02 · Frameworks & UI Systems",
-    summary: "Building responsive client SPAs and structured server-side web applications.",
+    summary:
+      "Building responsive client SPAs and structured server-side web applications.",
     technologies: [
       { name: "React.js", usage: "Component architecture & stateful e-commerce UI" },
       { name: "Node.js & Express.js", usage: "RESTful API routes, JWT auth & middleware" },
-      { name: "Flask", usage: "Industrial production & shift monitoring platform" },
-      { name: "Tailwind CSS & Bootstrap", usage: "Responsive layouts & editorial UI systems" },
+      { name: "Flask", usage: "Production, worker & shift monitoring platform" },
+      { name: "HTML, CSS & Bootstrap", usage: "Responsive layouts & editorial UI systems" },
     ],
   },
   {
     id: "databases",
     label: "03 · Database Engineering",
-    summary: "Designing relational and document-oriented schemas for reliable CRUD & reporting.",
+    summary:
+      "Designing relational and document-oriented schemas for reliable CRUD & reporting.",
     technologies: [
       { name: "MongoDB", usage: "Document collections for ShopSphere & internship" },
       { name: "SQLite", usage: "Shift logs, salary audits & CSV exports in Power Loom" },
-      { name: "MySQL & SQL", usage: "Normalized tables, joins & relational DBMS" },
-      { name: "Database Modeling", usage: "Schema design & query optimization" },
+      { name: "SQL & Relational DBMS", usage: "Normalized tables, joins & query modeling" },
+      { name: "CRUD & Indexing", usage: "Reliable state persistence & auditability" },
     ],
   },
   {
     id: "tooling",
     label: "04 · Engineering Practices",
-    summary: "Version control, API contracts, and structured problem solving.",
+    summary:
+      "Version control, API contracts, and AI-assisted debugging workflows.",
     technologies: [
-      { name: "Git & GitHub", usage: "Branching, pull workflows & open repositories" },
+      { name: "Git & GitHub", usage: "Branching, pull workflows & source repositories" },
       { name: "REST APIs & JWT", usage: "Stateless authentication & CRUD contracts" },
-      { name: "DSA & OOP", usage: "HackerRank Problem Solving verified" },
+      { name: "AI-Assisted Debugging", usage: "be10x certified · faster diagnosis & QA" },
       { name: "VS Code", usage: "Daily full-stack & Python development workspace" },
     ],
   },
 ];
 
 export default function DevelopmentShowcase() {
+  const prefersReduced = useReducedMotion();
   const [activeLayerId, setActiveLayerId] = useState(architectureLayers[0].id);
+  const [activePipelineId, setActivePipelineId] = useState(projectPipelines[0].id);
+
   const activeLayer =
     architectureLayers.find((l) => l.id === activeLayerId) || architectureLayers[0];
+  const activePipeline =
+    projectPipelines.find((p) => p.id === activePipelineId) || projectPipelines[0];
 
   return (
     <section
@@ -71,9 +179,9 @@ export default function DevelopmentShowcase() {
         backgroundColor: "var(--bg-secondary)",
       }}
     >
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto space-y-10">
         {/* Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-7">
             <p className="font-mono text-xs uppercase tracking-[0.26em] text-[var(--accent-emerald)] mb-3">
               Section 07 · Software Engineering
@@ -87,8 +195,118 @@ export default function DevelopmentShowcase() {
             </h2>
           </div>
           <p className="lg:col-span-5 text-sm leading-relaxed text-[var(--text-muted)]">
-            A structured look at the languages, frameworks, and database systems behind my production builds—backed by hands-on internship engineering, not arbitrary skill percentages.
+            Inspect live system pipelines across my deployed builds and explore the languages, frameworks, and databases behind them—backed by hands-on internship engineering.
           </p>
+        </div>
+
+        {/* ================================================================
+            LIVE ANIMATED ARCHITECTURE FLOW SIMULATOR
+            ================================================================ */}
+        <div
+          className="p-6 sm:p-8 rounded-3xl border shadow-[var(--shadow-card)]"
+          style={{
+            backgroundColor: "var(--bg-elevated)",
+            borderColor: "var(--border-strong)",
+          }}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b mb-6" style={{ borderColor: "var(--border-hairline)" }}>
+            <div className="flex items-center gap-2.5">
+              <Activity size={16} className="text-[var(--accent-emerald)]" />
+              <div>
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--accent-emerald)] block">
+                  Live Architecture Signal Flow
+                </span>
+                <span className="font-serif italic text-lg text-[var(--text-primary)]">
+                  {activePipeline.subtitle}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {projectPipelines.map((pipe) => {
+                const selected = pipe.id === activePipelineId;
+                return (
+                  <button
+                    key={pipe.id}
+                    type="button"
+                    onClick={() => setActivePipelineId(pipe.id)}
+                    className={`px-3.5 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-wider border transition-all cursor-pointer ${
+                      selected
+                        ? "bg-[var(--bg-contrast)] text-[var(--text-on-contrast)] border-[var(--bg-contrast)]"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)] border-[var(--border-hairline)]"
+                    }`}
+                  >
+                    {pipe.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 3-Stage Animated Node Pipeline */}
+          <div className="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+            {activePipeline.nodes.map((node, idx) => (
+              <div key={node.stage} className="contents">
+                <button
+                  type="button"
+                  onClick={() => setActiveLayerId(node.targetLayerId)}
+                  className={`md:col-span-3 p-4 rounded-2xl border text-left transition-all cursor-pointer hover:-translate-y-0.5 ${
+                    activeLayerId === node.targetLayerId
+                      ? "border-[var(--accent-emerald)] shadow-[var(--shadow-card)]"
+                      : ""
+                  }`}
+                  style={{
+                    backgroundColor: "var(--bg-primary)",
+                    borderColor:
+                      activeLayerId === node.targetLayerId
+                        ? "var(--accent-emerald)"
+                        : "var(--border-hairline)",
+                  }}
+                >
+                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent-emerald)] mb-1.5">
+                    <span>{node.stage}</span>
+                    <span className="w-2 h-2 rounded-full bg-[var(--accent-emerald)]" />
+                  </div>
+                  <div className="font-condensed text-xl font-bold uppercase tracking-wide text-[var(--text-primary)]">
+                    {node.tech}
+                  </div>
+                  <p className="text-xs text-[var(--text-muted)] mt-1 leading-snug">
+                    {node.detail}
+                  </p>
+                </button>
+
+                {idx < activePipeline.nodes.length - 1 && (
+                  <div
+                    aria-hidden="true"
+                    className="hidden md:flex md:col-span-1 items-center justify-center relative h-6"
+                  >
+                    <div
+                      className="w-full h-[1.5px]"
+                      style={{ backgroundColor: "var(--border-strong)" }}
+                    />
+                    {!prefersReduced && (
+                      <motion.span
+                        key={`${activePipeline.id}-${idx}`}
+                        initial={{ left: "0%", opacity: 0 }}
+                        animate={{
+                          left: ["0%", "100%"],
+                          opacity: [0, 1, 1, 0],
+                        }}
+                        transition={{
+                          duration: 1.8,
+                          repeat: Infinity,
+                          delay: idx * 0.45,
+                          ease: "easeInOut",
+                        }}
+                        className="absolute w-2.5 h-2.5 rounded-full -translate-x-1/2 shadow-[0_0_10px_var(--accent-emerald)]"
+                        style={{ backgroundColor: "var(--accent-emerald)" }}
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Interactive Architecture Blueprint Wall */}
@@ -191,7 +409,10 @@ export default function DevelopmentShowcase() {
             }}
           >
             <div>
-              <div className="flex items-center justify-between gap-4 pb-5 border-b mb-6" style={{ borderColor: "var(--border-hairline)" }}>
+              <div
+                className="flex items-center justify-between gap-4 pb-5 border-b mb-6"
+                style={{ borderColor: "var(--border-hairline)" }}
+              >
                 <div>
                   <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent-emerald)]">
                     Active Blueprint Layer
@@ -200,7 +421,10 @@ export default function DevelopmentShowcase() {
                     {activeLayer.label}
                   </h3>
                 </div>
-                <div className="w-11 h-11 rounded-full border flex items-center justify-center text-[var(--accent-emerald)]" style={{ borderColor: "var(--border-hairline)" }}>
+                <div
+                  className="w-11 h-11 rounded-full border flex items-center justify-center text-[var(--accent-emerald)]"
+                  style={{ borderColor: "var(--border-hairline)" }}
+                >
                   {activeLayer.id === "databases" ? (
                     <Database size={18} />
                   ) : activeLayer.id === "frameworks" ? (
@@ -246,12 +470,11 @@ export default function DevelopmentShowcase() {
               </div>
             </div>
 
-            {/* Bottom Architecture Pipeline Strip */}
             <div
               className="mt-8 pt-5 border-t flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-[var(--text-muted)]"
               style={{ borderColor: "var(--border-hairline)" }}
             >
-              <span>React / Bootstrap UI → Express / Flask API → MongoDB / SQLite</span>
+              <span>Click any pipeline node above to inspect its stack layer</span>
               <span className="text-[var(--accent-emerald)]">Verified Production Builds</span>
             </div>
           </motion.div>

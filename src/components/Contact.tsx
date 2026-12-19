@@ -1,5 +1,17 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Github, Linkedin, MapPin, Phone, ArrowUpRight, Sparkles } from "lucide-react";
+import {
+  Mail,
+  Github,
+  Linkedin,
+  MapPin,
+  Phone,
+  ArrowUpRight,
+  Sparkles,
+  Copy,
+  Check,
+  Clock,
+} from "lucide-react";
 import { personalInfo } from "../data/portfolioData";
 import { MagneticWrapper } from "./MagneticButton";
 
@@ -7,7 +19,41 @@ interface ContactProps {
   onOpenEnquiry: () => void;
 }
 
+function formatISTTime() {
+  try {
+    return new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true,
+    }).format(new Date());
+  } catch {
+    return "IST";
+  }
+}
+
 export default function Contact({ onOpenEnquiry }: ContactProps) {
+  const [copied, setCopied] = useState(false);
+  const [istTime, setIstTime] = useState(() => formatISTTime());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setIstTime(formatISTTime());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personalInfo.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Clipboard may be restricted
+    }
+  };
+
   return (
     <section
       id="contact"
@@ -27,9 +73,21 @@ export default function Contact({ onOpenEnquiry }: ContactProps) {
             transition={{ duration: 0.7 }}
             className="lg:col-span-7 space-y-6"
           >
-            <p className="font-mono text-xs uppercase tracking-[0.26em] text-[var(--accent-emerald)]">
-              Section 10 · Contact &amp; Enquiries
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="font-mono text-xs uppercase tracking-[0.26em] text-[var(--accent-emerald)]">
+                Section 10 · Contact &amp; Enquiries
+              </p>
+              <span
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full border font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-primary)]"
+                style={{
+                  backgroundColor: "var(--bg-elevated)",
+                  borderColor: "var(--border-hairline)",
+                }}
+              >
+                <Clock size={11} className="text-[var(--accent-emerald)]" />
+                <span>Tirupur · {istTime} IST</span>
+              </span>
+            </div>
 
             <h2 className="font-condensed text-5xl sm:text-6xl md:text-7xl font-extrabold uppercase tracking-tight text-[var(--text-primary)] leading-[0.9]">
               LET&apos;S BUILD{" "}
@@ -58,17 +116,28 @@ export default function Contact({ onOpenEnquiry }: ContactProps) {
               </MagneticWrapper>
 
               <MagneticWrapper>
-                <a
-                  href={`mailto:${personalInfo.email}`}
-                  className="inline-flex items-center gap-2 px-6 py-4 rounded-full border font-mono text-xs uppercase tracking-[0.16em] text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors"
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  data-cursor="COPY"
+                  className="inline-flex items-center gap-2 px-6 py-4 rounded-full border font-mono text-xs uppercase tracking-[0.16em] text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors cursor-pointer"
                   style={{
                     borderColor: "var(--border-strong)",
                     backgroundColor: "var(--bg-elevated)",
                   }}
                 >
-                  <Mail size={14} />
-                  <span>Email Directly</span>
-                </a>
+                  {copied ? (
+                    <>
+                      <Check size={14} className="text-[var(--accent-emerald)]" />
+                      <span className="text-[var(--accent-emerald)]">Email Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} />
+                      <span>Copy Email</span>
+                    </>
+                  )}
+                </button>
               </MagneticWrapper>
             </div>
           </motion.div>
@@ -86,12 +155,14 @@ export default function Contact({ onOpenEnquiry }: ContactProps) {
             }}
           >
             <div className="space-y-4">
-              <a
-                href={`mailto:${personalInfo.email}`}
-                className="flex items-center justify-between gap-4 pb-4 border-b group"
+              <div
+                className="flex items-center justify-between gap-3 pb-4 border-b"
                 style={{ borderColor: "var(--border-hairline)" }}
               >
-                <div className="flex items-center gap-3.5 min-w-0">
+                <a
+                  href={`mailto:${personalInfo.email}`}
+                  className="flex items-center gap-3.5 min-w-0 group"
+                >
                   <span
                     className="w-10 h-10 rounded-full border flex items-center justify-center text-[var(--accent-emerald)] shrink-0"
                     style={{ borderColor: "var(--border-hairline)" }}
@@ -106,31 +177,44 @@ export default function Contact({ onOpenEnquiry }: ContactProps) {
                       {personalInfo.email}
                     </div>
                   </div>
-                </div>
-                <ArrowUpRight size={15} className="text-[var(--text-muted)] shrink-0" />
-              </a>
+                </a>
 
-              <div
-                className="flex items-center gap-3.5 pb-4 border-b"
-                style={{ borderColor: "var(--border-hairline)" }}
-              >
-                <span
-                  className="w-10 h-10 rounded-full border flex items-center justify-center text-[var(--accent-emerald)] shrink-0"
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label="Copy email address"
+                  className="px-2.5 py-1.5 rounded-full border font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--accent-emerald)] hover:border-[var(--accent-emerald)] transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1"
                   style={{ borderColor: "var(--border-hairline)" }}
                 >
-                  <Phone size={16} />
-                </span>
-                <div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                    Phone
-                  </div>
-                  <a
-                    href="tel:+919488722250"
-                    className="text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent-emerald)] transition-colors"
+                  {copied ? <Check size={11} className="text-[var(--accent-emerald)]" /> : <Copy size={11} />}
+                  <span>{copied ? "Copied" : "Copy"}</span>
+                </button>
+              </div>
+
+              <div
+                className="flex items-center justify-between gap-3 pb-4 border-b"
+                style={{ borderColor: "var(--border-hairline)" }}
+              >
+                <div className="flex items-center gap-3.5">
+                  <span
+                    className="w-10 h-10 rounded-full border flex items-center justify-center text-[var(--accent-emerald)] shrink-0"
+                    style={{ borderColor: "var(--border-hairline)" }}
                   >
-                    {personalInfo.phone}
-                  </a>
+                    <Phone size={16} />
+                  </span>
+                  <div>
+                    <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                      Phone
+                    </div>
+                    <a
+                      href="tel:+919488722250"
+                      className="text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent-emerald)] transition-colors"
+                    >
+                      {personalInfo.phone}
+                    </a>
+                  </div>
                 </div>
+                <ArrowUpRight size={14} className="text-[var(--text-muted)]" />
               </div>
 
               <div
@@ -145,10 +229,10 @@ export default function Contact({ onOpenEnquiry }: ContactProps) {
                 </span>
                 <div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                    Location
+                    Location &amp; Timezone
                   </div>
                   <div className="text-sm font-medium text-[var(--text-primary)]">
-                    {personalInfo.location}
+                    {personalInfo.location} · IST (UTC+5:30)
                   </div>
                 </div>
               </div>

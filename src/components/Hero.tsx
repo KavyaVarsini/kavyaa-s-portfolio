@@ -38,6 +38,27 @@ export default function Hero({ onOpenEnquiry }: HeroProps) {
 
   const portraitY = useTransform(scrollYProgress, [0, 1], [0, prefersReduced ? 0 : 42]);
 
+  // Subtle 3D tilt on editorial portrait frame
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const smoothTiltX = useSpring(tiltX, { stiffness: 180, damping: 22 });
+  const smoothTiltY = useSpring(tiltY, { stiffness: 180, damping: 22 });
+
+  const handlePortraitMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (prefersReduced) return;
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    tiltX.set(-ny * 7);
+    tiltY.set(nx * 7);
+  };
+
+  const handlePortraitLeave = () => {
+    tiltX.set(0);
+    tiltY.set(0);
+  };
+
   useEffect(() => {
     const timer = window.setInterval(() => {
       setRoleIdx((prev) => (prev + 1) % personalInfo.roles.length);
@@ -366,20 +387,32 @@ export default function Hero({ onOpenEnquiry }: HeroProps) {
               </div>
             </div>
 
-            {/* Offset Architectural Frame Backing */}
+            {/* Offset Architectural Frame Backing (Editorial Asymmetric) */}
             <div
               aria-hidden="true"
-              className="absolute top-24 -left-4 right-6 bottom-10 rounded-t-[190px] rounded-b-2xl border pointer-events-none"
+              className="absolute top-24 -left-4 right-5 bottom-12 rounded-2xl border pointer-events-none"
               style={{
                 borderColor: "var(--accent-emerald)",
                 opacity: 0.35,
               }}
             />
+            <div
+              aria-hidden="true"
+              className="absolute top-20 -left-7 w-7 h-7 border-t-2 border-l-2 pointer-events-none"
+              style={{ borderColor: "var(--accent-emerald)" }}
+            />
 
-            {/* Main Arched Portrait Vessel */}
+            {/* Main Editorial Magazine Portrait Frame */}
             <motion.div
-              style={{ y: portraitY }}
-              className="relative rounded-t-[200px] rounded-b-2xl overflow-hidden border shadow-[var(--shadow-editorial)]"
+              onMouseMove={handlePortraitMove}
+              onMouseLeave={handlePortraitLeave}
+              style={{
+                y: portraitY,
+                rotateX: prefersReduced ? 0 : smoothTiltX,
+                rotateY: prefersReduced ? 0 : smoothTiltY,
+                transformPerspective: 1000,
+              }}
+              className="relative rounded-2xl overflow-hidden border shadow-[var(--shadow-editorial)]"
             >
               <div
                 className="relative aspect-[4/5] w-full overflow-hidden"
@@ -388,6 +421,16 @@ export default function Hero({ onOpenEnquiry }: HeroProps) {
                   borderColor: "var(--border-strong)",
                 }}
               >
+                {/* Top Editorial Index Strip */}
+                <div className="absolute top-3.5 left-4 right-4 z-10 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-[#F6F3EC]/85 pointer-events-none">
+                  <span className="px-2.5 py-1 rounded-full bg-[#0B100E]/65 backdrop-blur-md border border-white/15">
+                    Edition 2026
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-[#0B100E]/65 backdrop-blur-md border border-white/15 text-[#34B384]">
+                    Tirupur · IN
+                  </span>
+                </div>
+
                 <img
                   src={portraitImg}
                   alt="Kavya Varsini S — Full Stack Developer and Data Analyst"

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Sun, Moon, Sparkles } from "lucide-react";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
+import { Menu, X, Sun, Moon, Sparkles, Command } from "lucide-react";
 import { useTheme } from "../context/useTheme";
-import { personalInfo } from "../data/portfolioData";
 import BrandLogo from "./BrandLogo";
+import { personalInfo } from "../data/portfolioData";
 
 interface NavbarProps {
   onOpenEnquiry: () => void;
+  onOpenPalette: () => void;
 }
 
 const navLinks = [
@@ -20,11 +21,18 @@ const navLinks = [
   { label: "Contact", href: "#contact" },
 ];
 
-export default function Navbar({ onOpenEnquiry }: NavbarProps) {
+export default function Navbar({ onOpenEnquiry, onOpenPalette }: NavbarProps) {
   const { theme, toggleTheme } = useTheme();
   const [activeId, setActiveId] = useState("home");
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -74,7 +82,7 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
         }}
       >
         <div className="max-w-7xl mx-auto px-5 md:px-10 flex items-center justify-between gap-4">
-          {/* Brand Monogram */}
+          {/* Brand Monogram with Live Scroll-Progress Ring */}
           <a
             href="#home"
             onClick={(e) => {
@@ -83,10 +91,36 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
             }}
             className="group flex items-center gap-2.5 shrink-0 cursor-pointer text-[var(--text-primary)]"
           >
-            <BrandLogo
-              size={38}
-              className="transition-transform duration-300 group-hover:scale-105"
-            />
+            <div className="relative w-11 h-11 flex items-center justify-center">
+              <svg
+                viewBox="0 0 44 44"
+                className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="22"
+                  cy="22"
+                  r="20"
+                  fill="none"
+                  stroke="var(--border-hairline)"
+                  strokeWidth="1.5"
+                />
+                <motion.circle
+                  cx="22"
+                  cy="22"
+                  r="20"
+                  fill="none"
+                  stroke="var(--accent-emerald)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  style={{ pathLength: smoothProgress }}
+                />
+              </svg>
+              <BrandLogo
+                size={34}
+                className="transition-transform duration-300 group-hover:scale-105"
+              />
+            </div>
             <div className="flex flex-col leading-none">
               <span className="font-condensed text-lg font-bold tracking-[0.08em] uppercase text-[var(--text-primary)] group-hover:text-[var(--accent-emerald)] transition-colors">
                 Kavya Varsini
@@ -138,8 +172,23 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
             })}
           </nav>
 
-          {/* Right Controls: Theme Toggle + Enquiry + Mobile Menu */}
-          <div className="flex items-center gap-2.5">
+          {/* Right Controls: Quick Jump + Theme Toggle + Enquiry + Mobile Menu */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenPalette}
+              aria-label="Open quick jump command palette"
+              title="Quick Jump (Ctrl + K)"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-full border font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors cursor-pointer"
+              style={{
+                borderColor: "var(--border-hairline)",
+                backgroundColor: "var(--bg-elevated)",
+              }}
+            >
+              <Command size={12} className="text-[var(--accent-emerald)]" />
+              <span>K</span>
+            </button>
+
             <button
               type="button"
               onClick={toggleTheme}

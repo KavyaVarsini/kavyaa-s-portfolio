@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import BrandLogo from "./BrandLogo";
 
 interface CinematicIntroProps {
   isVisible: boolean;
@@ -217,42 +218,15 @@ export default function CinematicIntro({ isVisible, onComplete }: CinematicIntro
                 className="absolute inset-3 rounded-full border border-[#B8BEC2]/35"
               />
 
-              {/* Architectural Diamond Core SVG */}
-              <motion.svg
-                viewBox="0 0 120 120"
-                className="w-24 h-24 md:w-28 md:h-28 drop-shadow-[0_0_25px_rgba(52,179,132,0.4)]"
+              {/* Botanical Emerald Leaf + KV Seal Core */}
+              <motion.div
+                className="relative z-10 flex items-center justify-center rounded-full p-2 bg-[#0B100E]/80 text-[#F6F3EC] drop-shadow-[0_0_28px_rgba(52,179,132,0.45)]"
                 initial={{ scale: 0.78, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
               >
-                <defs>
-                  <linearGradient id="emeraldFacet" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#34B384" stopOpacity="0.9" />
-                    <stop offset="50%" stopColor="#84A98C" stopOpacity="0.55" />
-                    <stop offset="100%" stopColor="#DDD5C7" stopOpacity="0.85" />
-                  </linearGradient>
-                </defs>
-                {/* Faceted Portal Arch & Diamond */}
-                <polygon
-                  points="60,10 104,60 60,110 16,60"
-                  fill="none"
-                  stroke="url(#emeraldFacet)"
-                  strokeWidth="1.4"
-                />
-                <polygon
-                  points="60,24 90,60 60,96 30,60"
-                  fill="rgba(52,179,132,0.08)"
-                  stroke="#34B384"
-                  strokeWidth="1"
-                />
-                <path
-                  d="M46 76 V49 C46 39 74 39 74 49 V76"
-                  fill="none"
-                  stroke="#F6F3EC"
-                  strokeWidth="1.3"
-                />
-                <circle cx="60" cy="56" r="3.5" fill="#34B384" />
-              </motion.svg>
+                <BrandLogo size={88} />
+              </motion.div>
             </div>
 
             {/* Editorial Title */}

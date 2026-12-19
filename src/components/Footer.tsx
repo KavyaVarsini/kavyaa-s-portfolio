@@ -33,7 +33,7 @@ export default function Footer({
 
   return (
     <footer
-      className="relative py-14 px-5 md:px-10 border-t overflow-hidden"
+      className="relative pt-14 pb-6 px-5 md:px-10 border-t overflow-hidden"
       style={{
         borderColor: "var(--border-hairline)",
         backgroundColor: "var(--bg-primary)",
@@ -50,7 +50,7 @@ export default function Footer({
           <div className="flex items-center gap-4 text-[var(--text-primary)]">
             <BrandLogo size={44} className="shrink-0" />
             <div>
-              <div className="font-condensed text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-[var(--text-primary)]">
+              <div className="font-condensed text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-[var(--text-primary)]">
                 {personalInfo.name}
               </div>
               <p className="font-serif italic text-lg text-[var(--accent-emerald)] mt-0.5">
@@ -150,6 +150,24 @@ export default function Footer({
             </a>
             <span>&copy; 2026 {personalInfo.shortName}</span>
           </div>
+        </div>
+
+        {/* Oversized Editorial Display Wordmark */}
+        <div
+          className="pt-6 border-t select-none overflow-hidden"
+          style={{ borderColor: "var(--border-hairline)" }}
+          aria-hidden="true"
+        >
+          <motion.div
+            initial={{ y: 30, opacity: 0 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+            className="font-condensed font-extrabold uppercase tracking-[-0.02em] leading-[0.84] text-center text-[var(--text-primary)] opacity-[0.09] whitespace-nowrap"
+            style={{ fontSize: "clamp(3rem, 11.8vw, 10.5rem)" }}
+          >
+            KAVYA VARSINI S
+          </motion.div>
         </div>
       </motion.div>
     </footer>

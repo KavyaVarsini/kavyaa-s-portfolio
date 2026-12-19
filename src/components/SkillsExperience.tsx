@@ -1,7 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Award, ExternalLink, ShieldCheck } from "lucide-react";
-import { skillClusters, certifications, type SkillCluster } from "../data/portfolioData";
+import { Award, ExternalLink, ShieldCheck, X, Download, Eye } from "lucide-react";
+import {
+  skillClusters,
+  certifications,
+  type SkillCluster,
+  type CertificationItem,
+} from "../data/portfolioData";
 import { MagneticWrapper } from "./MagneticButton";
 
 type FilterCategory = "All" | SkillCluster["id"];
@@ -17,11 +22,21 @@ const filterTabs: FilterCategory[] = [
 
 export default function SkillsExperience() {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("All");
+  const [selectedCert, setSelectedCert] = useState<CertificationItem | null>(null);
 
   const visibleClusters =
     activeFilter === "All"
       ? skillClusters
       : skillClusters.filter((cluster) => cluster.id === activeFilter);
+
+  useEffect(() => {
+    if (!selectedCert) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedCert(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedCert]);
 
   return (
     <section
@@ -154,19 +169,18 @@ export default function SkillsExperience() {
               </h3>
             </div>
             <span className="font-mono text-xs text-[var(--text-muted)]">
-              Click any credential to open the verified PDF
+              Click any credential to preview inline
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {certifications.map((cert) => (
-              <a
+              <button
                 key={cert.credentialId}
-                href={cert.pdfUrl}
-                target="_blank"
-                rel="noreferrer"
-                data-cursor="OPEN PDF"
-                className="group p-6 rounded-2xl border flex flex-col justify-between transition-all hover:-translate-y-1 hover:border-[var(--accent-emerald)]"
+                type="button"
+                onClick={() => setSelectedCert(cert)}
+                data-cursor="PREVIEW"
+                className="group p-6 rounded-2xl border flex flex-col justify-between text-left transition-all hover:-translate-y-1 hover:border-[var(--accent-emerald)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-emerald)]"
                 style={{
                   backgroundColor: "var(--bg-elevated)",
                   borderColor: "var(--border-hairline)",
@@ -201,7 +215,7 @@ export default function SkillsExperience() {
                 </div>
 
                 <div
-                  className="mt-6 pt-3.5 border-t flex items-center justify-between gap-2 font-mono text-[11px]"
+                  className="mt-6 pt-3.5 border-t w-full flex items-center justify-between gap-2 font-mono text-[11px]"
                   style={{ borderColor: "var(--border-hairline)" }}
                 >
                   <span className="inline-flex items-center gap-1 text-[var(--text-muted)] truncate">
@@ -209,15 +223,129 @@ export default function SkillsExperience() {
                     <span className="truncate">{cert.credentialId}</span>
                   </span>
                   <span className="inline-flex items-center gap-1 text-[var(--accent-emerald)] shrink-0">
-                    <span>Verify</span>
-                    <ExternalLink size={12} />
+                    <Eye size={12} />
+                    <span>Preview</span>
                   </span>
                 </div>
-              </a>
+              </button>
             ))}
           </div>
         </div>
       </div>
+
+      {/* ================================================================
+          INLINE CERTIFICATE PDF LIGHTBOX MODAL
+          ================================================================ */}
+      <AnimatePresence>
+        {selectedCert && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedCert.title} Certificate Preview`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setSelectedCert(null)}
+            className="fixed inset-0 z-[115] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.97 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl rounded-3xl border overflow-hidden shadow-[var(--shadow-editorial)] flex flex-col max-h-[90vh]"
+              style={{
+                backgroundColor: "var(--bg-elevated)",
+                borderColor: "var(--border-strong)",
+              }}
+            >
+              {/* Modal Header */}
+              <div
+                className="flex items-start justify-between gap-4 px-6 py-4 border-b shrink-0"
+                style={{ borderColor: "var(--border-hairline)" }}
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-[var(--accent-emerald-soft)] text-[var(--accent-emerald)] font-semibold">
+                      {selectedCert.issuer}
+                    </span>
+                    <span className="font-mono text-xs text-[var(--text-muted)]">
+                      ID: {selectedCert.credentialId} · {selectedCert.date}
+                    </span>
+                  </div>
+                  <h4 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
+                    {selectedCert.title}
+                  </h4>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedCert(null)}
+                  aria-label="Close certificate preview"
+                  className="w-9 h-9 rounded-full border flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--accent-emerald)] cursor-pointer shrink-0"
+                  style={{ borderColor: "var(--border-hairline)" }}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              {/* Embedded PDF Frame */}
+              <div className="flex-1 min-h-[380px] sm:min-h-[480px] bg-[#0B100E]">
+                <iframe
+                  src={`${selectedCert.pdfUrl}#view=FitH`}
+                  title={`${selectedCert.title} PDF`}
+                  className="w-full h-full min-h-[380px] sm:min-h-[480px] border-0"
+                />
+              </div>
+
+              {/* Modal Footer */}
+              <div
+                className="px-6 py-4 border-t flex flex-wrap items-center justify-between gap-3 shrink-0"
+                style={{
+                  borderColor: "var(--border-hairline)",
+                  backgroundColor: "var(--bg-secondary)",
+                }}
+              >
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedCert.skillsAcquired.map((sk) => (
+                    <span
+                      key={sk}
+                      className="font-mono text-[10px] px-2.5 py-1 rounded-full border text-[var(--text-muted)]"
+                      style={{ borderColor: "var(--border-hairline)" }}
+                    >
+                      {sk}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <a
+                    href={selectedCert.pdfUrl}
+                    download
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors"
+                    style={{ borderColor: "var(--border-strong)" }}
+                  >
+                    <Download size={13} />
+                    <span>Download</span>
+                  </a>
+                  <a
+                    href={selectedCert.pdfUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full font-mono text-xs uppercase tracking-wider text-[#F6F3EC] transition-opacity hover:opacity-90"
+                    style={{ backgroundColor: "var(--accent-emerald)" }}
+                  >
+                    <span>Open Tab</span>
+                    <ExternalLink size={13} />
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

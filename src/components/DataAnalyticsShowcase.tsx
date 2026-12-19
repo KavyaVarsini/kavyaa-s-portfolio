@@ -14,20 +14,60 @@ interface AnalyticsDomain {
   bars: { label: string; value: number; note: string }[];
 }
 
+interface MilestoneNode {
+  id: string;
+  year: string;
+  label: string;
+  score: string;
+  detail: string;
+  x: number;
+  y: number;
+}
+
+const milestonePoints: MilestoneNode[] = [
+  {
+    id: "sslc",
+    year: "2022",
+    label: "SSLC",
+    score: "93%",
+    detail: "MS.Vidyalaya Matriculation · Maths & Science foundation",
+    x: 24,
+    y: 50,
+  },
+  {
+    id: "hsc",
+    year: "2024",
+    label: "HSC",
+    score: "96% · 2×100",
+    detail: "Double Centum (100/100) in Computer Applications & Economics",
+    x: 180,
+    y: 22,
+  },
+  {
+    id: "csda",
+    year: "2024–27",
+    label: "B.Sc. CSDA",
+    score: "8.92 CGPA",
+    detail: "KPR College · Highest Academic Performer Certificate",
+    x: 336,
+    y: 26,
+  },
+];
+
 const analyticsDomains: AnalyticsDomain[] = [
   {
     id: "industrial",
     tag: "Operational Telemetry",
-    title: "Production & Shift Conflict Analytics",
+    title: "Production & Shift Operations Analytics",
     credential: "Centralized Power Loom System · Python + SQLite",
     description:
-      "Structured shift logs, worker assignments, and loom production records into relational SQLite tables with automated CSV audit exports—reducing scheduling conflicts by 40%.",
-    tools: ["Python", "SQLite", "SQL Aggregations", "Analytics Dashboard"],
-    metricLabel: "Measured Operational Impact",
-    metricValue: "-40% Scheduling Conflicts",
+      "Structured shift logs, worker assignments, and daily loom production records into relational SQLite tables with automated CSV audit exports and shift scheduling logic.",
+    tools: ["Python", "SQLite", "SQL Aggregations", "Production Logging"],
+    metricLabel: "Featured Operational Build",
+    metricValue: "Flask + SQLite Engine",
     bars: [
-      { label: "Baseline Manual Logs", value: 100, note: "Conflict index before system" },
-      { label: "Automated Shift Engine", value: 60, note: "40% conflict reduction" },
+      { label: "Worker & Shift Tracking", value: 94, note: "Centralized scheduling logs" },
+      { label: "Daily Production Records", value: 90, note: "Loom output monitoring" },
       { label: "Audit CSV Coverage", value: 100, note: "Structured shift & salary export" },
     ],
   },
@@ -81,6 +121,25 @@ const analyticsDomains: AnalyticsDomain[] = [
   },
 ];
 
+const pipelineModes = {
+  python: {
+    label: "Python & Flask Pipeline",
+    steps: [
+      "1. Ingest shift & loom logs via Flask routes",
+      "2. Validate & aggregate daily worker metrics in Python",
+      "3. Export audit-ready CSV & visual dashboard summaries",
+    ],
+  },
+  sql: {
+    label: "SQL & Relational Schema",
+    steps: [
+      "1. Normalize worker, loom & shift tables in SQLite",
+      "2. Query daily output joins & salary computations",
+      "3. Enforce relational integrity across production audits",
+    ],
+  },
+};
+
 const verifiedAnalyticsTools = [
   { name: "Python", note: "Flask & analytical scripting" },
   { name: "SQL & SQLite", note: "Relational queries & shift logs" },
@@ -92,8 +151,13 @@ const verifiedAnalyticsTools = [
 
 export default function DataAnalyticsShowcase() {
   const [selectedId, setSelectedId] = useState(analyticsDomains[0].id);
+  const [activeNodeId, setActiveNodeId] = useState<string>(milestonePoints[1].id);
+  const [pipelineTab, setPipelineTab] = useState<"python" | "sql">("python");
+
   const current =
     analyticsDomains.find((d) => d.id === selectedId) || analyticsDomains[0];
+  const activeNode =
+    milestonePoints.find((m) => m.id === activeNodeId) || milestonePoints[1];
 
   return (
     <section
@@ -148,8 +212,8 @@ export default function DataAnalyticsShowcase() {
             })}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left Narrative & Verified Tools */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left Narrative & SQL/Python Pipeline Toggle */}
             <motion.div
               key={current.id}
               initial={{ opacity: 0, x: -12 }}
@@ -182,7 +246,37 @@ export default function DataAnalyticsShowcase() {
                 ))}
               </div>
 
-              <div className="pt-4 border-t border-[#F2EFE8]/12 flex items-center justify-between gap-4">
+              {/* Interactive Python vs SQL Pipeline Toggle */}
+              <div className="p-4 rounded-2xl bg-[#16201B] border border-[#F2EFE8]/10 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9AA8A0]">
+                    Workflow Inspection
+                  </span>
+                  <div className="inline-flex p-0.5 rounded-full bg-[#0B100E] border border-white/10">
+                    {(["python", "sql"] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setPipelineTab(mode)}
+                        className={`px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+                          pipelineTab === mode
+                            ? "bg-[#34B384] text-[#0B100E] font-semibold"
+                            : "text-[#9AA8A0] hover:text-white"
+                        }`}
+                      >
+                        {mode}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <ul className="space-y-1.5 text-xs text-[#C8D2CC] font-mono">
+                  {pipelineModes[pipelineTab].steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="pt-2 border-t border-[#F2EFE8]/12 flex items-center justify-between gap-4">
                 <div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9AA8A0]">
                     {current.metricLabel}
@@ -195,7 +289,7 @@ export default function DataAnalyticsShowcase() {
               </div>
             </motion.div>
 
-            {/* Right Interactive SVG Telemetry & Chart Panel */}
+            {/* Right Interactive SVG Telemetry & Hoverable Milestones */}
             <motion.div
               key={`${current.id}-viz`}
               initial={{ opacity: 0, y: 12 }}
@@ -243,17 +337,31 @@ export default function DataAnalyticsShowcase() {
                 ))}
               </div>
 
-              {/* Mini Academic & Shift Telemetry SVG Sparkline */}
-              <div className="pt-4 border-t border-[#F2EFE8]/10">
-                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#9AA8A0] mb-3">
-                  <span>Verified Quantitative Milestones</span>
-                  <span>SSLC 93% → HSC 96% → CSDA 8.92</span>
+              {/* Interactive Milestone Sparkline with Hover Tooltips */}
+              <div className="pt-4 border-t border-[#F2EFE8]/10 space-y-3">
+                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#9AA8A0]">
+                  <span>Interactive Quantitative Trajectory</span>
+                  <span className="text-[#34B384]">Hover or tap nodes</span>
                 </div>
+
+                {/* Live Tooltip Readout Card */}
+                <div className="p-3 rounded-xl bg-[#0B100E]/90 border border-[#34B384]/35 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#34B384]">
+                      {activeNode.year} · {activeNode.label}
+                    </span>
+                    <p className="text-xs text-[#C8D2CC] mt-0.5">{activeNode.detail}</p>
+                  </div>
+                  <span className="font-condensed text-xl font-bold text-[#F6F3EC] px-2.5 py-0.5 rounded-full bg-[#34B384]/15 border border-[#34B384]/30">
+                    {activeNode.score}
+                  </span>
+                </div>
+
                 <svg
-                  viewBox="0 0 360 72"
-                  className="w-full h-16 overflow-visible"
+                  viewBox="0 0 360 76"
+                  className="w-full h-20 overflow-visible"
                   role="img"
-                  aria-label="Academic progression from 93 percent SSLC to 96 percent HSC and 8.92 aggregate in B.Sc. Computer Science with Data Analytics"
+                  aria-label="Interactive academic progression from 93 percent SSLC to 96 percent HSC and 8.92 aggregate in B.Sc. Computer Science with Data Analytics"
                 >
                   <defs>
                     <linearGradient id="sparkFill" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -261,12 +369,14 @@ export default function DataAnalyticsShowcase() {
                       <stop offset="100%" stopColor="#34B384" stopOpacity="0" />
                     </linearGradient>
                   </defs>
+
                   <path
-                    d="M 10 48 C 80 42, 110 22, 180 20 C 245 18, 290 26, 350 18 L 350 70 L 10 70 Z"
+                    d="M 24 50 C 90 42, 125 22, 180 22 C 240 22, 285 28, 336 26 L 336 72 L 24 72 Z"
                     fill="url(#sparkFill)"
                   />
+
                   <motion.path
-                    d="M 10 48 C 80 42, 110 22, 180 20 C 245 18, 290 26, 350 18"
+                    d="M 24 50 C 90 42, 125 22, 180 22 C 240 22, 285 28, 336 26"
                     fill="none"
                     stroke="#34B384"
                     strokeWidth="2"
@@ -275,9 +385,63 @@ export default function DataAnalyticsShowcase() {
                     viewport={{ once: true }}
                     transition={{ duration: 1.1, ease: "easeOut" }}
                   />
-                  <circle cx="10" cy="48" r="3.5" fill="#F2EFE8" />
-                  <circle cx="180" cy="20" r="3.5" fill="#34B384" />
-                  <circle cx="350" cy="18" r="4" fill="#34B384" stroke="#F2EFE8" strokeWidth="1.5" />
+
+                  {/* Active Crosshair */}
+                  <line
+                    x1={activeNode.x}
+                    y1={activeNode.y}
+                    x2={activeNode.x}
+                    y2="72"
+                    stroke="#34B384"
+                    strokeOpacity="0.55"
+                    strokeDasharray="3 3"
+                  />
+
+                  {/* Interactive Milestone Points */}
+                  {milestonePoints.map((pt) => {
+                    const isFocused = pt.id === activeNode.id;
+                    return (
+                      <g
+                        key={pt.id}
+                        tabIndex={0}
+                        role="button"
+                        aria-label={`${pt.label} ${pt.year}: ${pt.score}`}
+                        onMouseEnter={() => setActiveNodeId(pt.id)}
+                        onFocus={() => setActiveNodeId(pt.id)}
+                        onClick={() => setActiveNodeId(pt.id)}
+                        className="cursor-pointer focus:outline-none"
+                      >
+                        <circle cx={pt.x} cy={pt.y} r="14" fill="transparent" />
+                        {isFocused && (
+                          <circle
+                            cx={pt.x}
+                            cy={pt.y}
+                            r="9"
+                            fill="#34B384"
+                            fillOpacity="0.22"
+                          />
+                        )}
+                        <circle
+                          cx={pt.x}
+                          cy={pt.y}
+                          r={isFocused ? 5.5 : 4}
+                          fill={isFocused ? "#34B384" : "#F2EFE8"}
+                          stroke="#0B100E"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x={pt.x}
+                          y="70"
+                          textAnchor="middle"
+                          fill={isFocused ? "#34B384" : "#9AA8A0"}
+                          fontSize="9"
+                          fontFamily="JetBrains Mono, monospace"
+                        >
+                          {pt.label}
+                        </text>
+                      </g>
+                    );
+                  })}
                 </svg>
               </div>
             </motion.div>

@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { ThemeProvider } from "./context/ThemeContext";
 import CustomCursor from "./components/CustomCursor";
 import VisitorFolioGate, { type StoredVisitorPass } from "./components/VisitorFolioGate";
 import CinematicIntro from "./components/CinematicIntro";
 import Navbar from "./components/Navbar";
+import CommandPalette from "./components/CommandPalette";
 import Hero from "./components/Hero";
 import AtelierBlades from "./components/AtelierBlades";
 import About from "./components/About";
@@ -38,6 +39,18 @@ export default function App() {
   const [folioOpen, setFolioOpen] = useState<boolean>(() => loadStoredPass() === null);
   const [introVisible, setIntroVisible] = useState<boolean>(() => loadStoredPass() !== null);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const handleVisitorAdmitted = (pass: StoredVisitorPass) => {
     try {
@@ -83,7 +96,10 @@ export default function App() {
           />
 
           {/* Section 03: Sticky Editorial Navigation */}
-          <Navbar onOpenEnquiry={() => setEnquiryOpen(true)} />
+          <Navbar
+            onOpenEnquiry={() => setEnquiryOpen(true)}
+            onOpenPalette={() => setPaletteOpen(true)}
+          />
 
           {/* Main Experience Flow */}
           <main className="relative z-10">
@@ -123,6 +139,15 @@ export default function App() {
           <EnquiryModal
             isOpen={enquiryOpen}
             onClose={() => setEnquiryOpen(false)}
+          />
+
+          {/* Quick Jump Command Palette (Ctrl+K / Cmd+K) */}
+          <CommandPalette
+            isOpen={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+            onOpenEnquiry={() => setEnquiryOpen(true)}
+            onReplayIntro={() => setIntroVisible(true)}
+            onOpenFolio={handleReopenFolio}
           />
         </div>
       </MotionConfig>
