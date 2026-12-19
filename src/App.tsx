@@ -18,6 +18,7 @@ import EnquiryModal from "./components/EnquiryModal";
 import Footer from "./components/Footer";
 
 const VISITOR_STORAGE_KEY = "kavya-visitor-pass-v1";
+const SESSION_ADMITTED_KEY = "kavya-session-admitted-v1";
 
 function loadStoredPass(): StoredVisitorPass | null {
   if (typeof window === "undefined") return null;
@@ -34,10 +35,19 @@ function loadStoredPass(): StoredVisitorPass | null {
   return null;
 }
 
+function isSessionAdmitted(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(SESSION_ADMITTED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   const [visitorPass, setVisitorPass] = useState<StoredVisitorPass | null>(() => loadStoredPass());
-  const [folioOpen, setFolioOpen] = useState<boolean>(() => loadStoredPass() === null);
-  const [introVisible, setIntroVisible] = useState<boolean>(() => loadStoredPass() !== null);
+  const [folioOpen, setFolioOpen] = useState<boolean>(() => !isSessionAdmitted());
+  const [introVisible, setIntroVisible] = useState<boolean>(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
@@ -55,6 +65,7 @@ export default function App() {
   const handleVisitorAdmitted = (pass: StoredVisitorPass) => {
     try {
       window.localStorage.setItem(VISITOR_STORAGE_KEY, JSON.stringify(pass));
+      window.sessionStorage.setItem(SESSION_ADMITTED_KEY, "1");
     } catch {
       // Ignore storage errors
     }
@@ -63,13 +74,17 @@ export default function App() {
     setIntroVisible(false);
   };
 
-  const handleReopenFolio = () => {
+  const handleSwitchVisitor = () => {
     try {
       window.localStorage.removeItem(VISITOR_STORAGE_KEY);
+      window.sessionStorage.removeItem(SESSION_ADMITTED_KEY);
     } catch {
       // Ignore storage errors
     }
     setVisitorPass(null);
+  };
+
+  const handleReopenFolio = () => {
     setFolioOpen(true);
   };
 
@@ -83,10 +98,12 @@ export default function App() {
           {/* Desktop Editorial Cursor */}
           <CustomCursor />
 
-          {/* First-Time Visitor Entry Credential (Forest-Linen Atelier Folio) */}
+          {/* Visitor Entry Credential (Full form on 1st visit, 1-click pass on return) */}
           <VisitorFolioGate
             isOpen={folioOpen}
+            savedPass={visitorPass}
             onAdmitted={handleVisitorAdmitted}
+            onSwitchVisitor={handleSwitchVisitor}
           />
 
           {/* Section 01: Full-Screen Cinematic Dark-to-Light Intro (Returning Visitors / Replay) */}

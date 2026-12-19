@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
+  RefreshCw,
+} from "lucide-react";
 import portraitImg from "../assets/avatar.png";
 import BrandLogo from "./BrandLogo";
 import { personalInfo } from "../data/portfolioData";
@@ -12,11 +19,14 @@ export interface StoredVisitorPass {
   role: string;
   company?: string;
   stampedAt: string;
+  visitCount?: number;
 }
 
 interface VisitorFolioGateProps {
   isOpen: boolean;
+  savedPass: StoredVisitorPass | null;
   onAdmitted: (pass: StoredVisitorPass) => void;
+  onSwitchVisitor: () => void;
 }
 
 const visitorRoles = [
@@ -28,7 +38,12 @@ const visitorRoles = [
   "Other",
 ];
 
-export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGateProps) {
+export default function VisitorFolioGate({
+  isOpen,
+  savedPass,
+  onAdmitted,
+  onSwitchVisitor,
+}: VisitorFolioGateProps) {
   const prefersReduced = useReducedMotion();
   const [folioOpened, setFolioOpened] = useState(false);
 
@@ -43,12 +58,13 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
 
   useEffect(() => {
     if (isOpen) {
-      setFolioOpened(false);
+      // Returning visitors open straight to their recognized guest pass card
+      setFolioOpened(Boolean(savedPass));
       setSubmitting(false);
       setStamped(false);
       setErrorMsg("");
     }
-  }, [isOpen]);
+  }, [isOpen, savedPass]);
 
   const validate = () => {
     if (name.trim().length < 2) {
@@ -67,6 +83,7 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
     return true;
   };
 
+  // First-time registration submit
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate() || submitting || stamped) return;
@@ -80,10 +97,11 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
       role,
       company: company.trim() || undefined,
       stampedAt: new Date().toISOString(),
+      visitCount: 1,
     };
 
     const messageSummary = [
-      `Visitor checked into Kavya Varsini's Portfolio`,
+      `New Visitor checked into Kavya Varsini's Portfolio (Visit #1)`,
       `Name: ${passRecord.name}`,
       `Email: ${passRecord.email}`,
       `Role: ${passRecord.role}`,
@@ -101,14 +119,64 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
       message: messageSummary,
     });
 
-    // Stamp the folio and admit the visitor after a short celebratory beat
     setSubmitting(false);
     setStamped(true);
 
     window.setTimeout(() => {
       onAdmitted(passRecord);
-    }, prefersReduced ? 280 : 950);
+    }, prefersReduced ? 280 : 900);
   };
+
+  // Returning visitor 1-click check-in
+  const handleReturningContinue = async () => {
+    if (!savedPass || submitting || stamped) return;
+
+    setSubmitting(true);
+    const nextCount = (savedPass.visitCount || 1) + 1;
+    const updatedPass: StoredVisitorPass = {
+      ...savedPass,
+      stampedAt: new Date().toISOString(),
+      visitCount: nextCount,
+    };
+
+    const messageSummary = [
+      `Returning Visitor entered Kavya Varsini's Portfolio (Visit #${nextCount})`,
+      `Name: ${updatedPass.name}`,
+      `Email: ${updatedPass.email}`,
+      `Role: ${updatedPass.role}`,
+      `Company / Organisation: ${updatedPass.company || "Not provided"}`,
+      `Origin: ${typeof window !== "undefined" ? window.location.origin : ""}`,
+      `Time: ${updatedPass.stampedAt}`,
+    ].join("\n");
+
+    await submitPortfolioForm({
+      kind: "visitor-pass",
+      name: updatedPass.name,
+      email: updatedPass.email,
+      role: updatedPass.role,
+      company: updatedPass.company,
+      message: messageSummary,
+    });
+
+    setSubmitting(false);
+    setStamped(true);
+
+    window.setTimeout(() => {
+      onAdmitted(updatedPass);
+    }, prefersReduced ? 240 : 650);
+  };
+
+  const handleResetToNewVisitor = () => {
+    setName("");
+    setEmail("");
+    setCompany("");
+    setRole(visitorRoles[0]);
+    setErrorMsg("");
+    setStamped(false);
+    onSwitchVisitor();
+  };
+
+  const activeVisitorName = savedPass?.name || name;
 
   return (
     <AnimatePresence>
@@ -139,9 +207,9 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
           />
 
           <AnimatePresence mode="wait">
-            {!folioOpened ? (
+            {!folioOpened && !savedPass ? (
               /* ============================================================
-                 STATE 1: CLOSED FOREST-LINEN ATELIER FOLIO COVER
+                 STATE 1: CLOSED FOREST-LINEN ATELIER FOLIO COVER (NEW VISITOR)
                  ============================================================ */
               <motion.button
                 key="folio-cover"
@@ -162,19 +230,15 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
                     "linear-gradient(155deg, #15221C 0%, #0E1713 55%, #0A100D 100%)",
                 }}
               >
-                {/* Left Book-Spine Binding Seam */}
                 <div
                   aria-hidden="true"
                   className="absolute left-0 top-0 bottom-0 w-4 border-r border-white/10 bg-gradient-to-r from-black/50 via-white/5 to-transparent"
                 />
-
-                {/* Inner Dashed Foil Border */}
                 <div
                   aria-hidden="true"
                   className="absolute inset-3.5 left-5 rounded-r-xl rounded-l-sm border border-dashed border-[#DDD5C7]/22 pointer-events-none"
                 />
 
-                {/* Top Classification */}
                 <div className="relative z-10 pt-2">
                   <p className="font-mono text-[10px] tracking-[0.28em] uppercase text-[#DDD5C7]/85">
                     Atelier Folio · Entry Credential
@@ -182,7 +246,6 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
                   <div className="w-10 h-[1px] bg-[#34B384]/60 mx-auto mt-3" />
                 </div>
 
-                {/* Center Seal & Typography */}
                 <div className="relative z-10 flex flex-col items-center my-auto py-4">
                   <div className="p-2.5 rounded-full border border-[#34B384]/35 bg-[#34B384]/10 shadow-[0_0_36px_rgba(52,179,132,0.22)] mb-6 text-[#F6F3EC]">
                     <BrandLogo size={64} />
@@ -203,7 +266,6 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
                   </p>
                 </div>
 
-                {/* Bottom Open Prompt */}
                 <div className="relative z-10 pb-1 flex flex-col items-center gap-3">
                   <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#DDD5C7]/30 bg-white/[0.04] hover:bg-[#34B384] hover:border-[#34B384] hover:text-[#0B100E] font-mono text-xs tracking-[0.12em] text-[#F6F3EC] transition-colors">
                     <span>Click Cover to Open Folio</span>
@@ -216,7 +278,7 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
                  STATE 2: OPEN TWO-PAGE WARM IVORY EDITORIAL SPREAD
                  ============================================================ */
               <motion.div
-                key="folio-spread"
+                key={savedPass ? "folio-returning" : "folio-spread"}
                 initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 18 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -235,13 +297,11 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
                   }}
                 >
                   <div>
-                    {/* Folio Header */}
                     <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#0E6B4E] pb-4 border-b border-[#141B17]/10">
                       <span>Atelier Pass · KV-2026</span>
                       <span className="text-[#526058]">IND · TUP</span>
                     </div>
 
-                    {/* Portrait & Dossier */}
                     <div className="mt-5 flex items-start gap-4">
                       <div className="relative w-24 h-28 rounded-xl overflow-hidden border border-[#141B17]/20 shrink-0 shadow-md bg-[#0B100E]">
                         <img
@@ -307,11 +367,11 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
                           </motion.div>
                         ) : (
                           <div className="flex flex-col items-center text-[#0E6B4E]">
-                            <Sparkles size={14} />
+                            {savedPass ? <UserCheck size={15} /> : <Sparkles size={14} />}
                             <span className="font-mono text-[7px] font-semibold uppercase tracking-wider mt-0.5 leading-tight">
-                              FOLIO
+                              {savedPass ? "GUEST" : "FOLIO"}
                               <br />
-                              SEAL
+                              {savedPass ? "PASS" : "SEAL"}
                             </span>
                           </div>
                         )}
@@ -319,140 +379,245 @@ export default function VisitorFolioGate({ isOpen, onAdmitted }: VisitorFolioGat
 
                       <p className="text-[11px] leading-relaxed text-[#526058]">
                         {stamped
-                          ? `Pass stamped for ${name}. Opening Kavya's portfolio atelier...`
+                          ? `Pass stamped for ${activeVisitorName}. Opening Kavya's portfolio atelier...`
+                          : savedPass
+                          ? `Recognized guest card on file for ${savedPass.name}. Tap once opposite to enter.`
                           : "Sign the guest page opposite with your name, email, and role to stamp your entry pass."}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                {/* RIGHT PAGE: Visitor Check-In Form */}
+                {/* RIGHT PAGE: Returning Guest Quick Card OR Full Check-In Form */}
                 <div
                   className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between"
                   style={{ backgroundColor: "#FBF9F5" }}
                 >
-                  <div>
-                    <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] pb-4 border-b border-[#141B17]/10">
-                      <span className="text-[#0E6B4E] font-semibold">
-                        Visitor Check-In
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[#607066]">
-                        <ShieldCheck size={12} className="text-[#0E6B4E]" />
-                        <span>Guest Log</span>
-                      </span>
-                    </div>
-
-                    <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#141B17] mt-5">
-                      Register Your Visit
-                    </h2>
-
-                    <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div>
-                          <label
-                            htmlFor="folio-name"
-                            className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#526058] mb-1.5"
-                          >
-                            Your Name *
-                          </label>
-                          <input
-                            id="folio-name"
-                            type="text"
-                            required
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder="Enter your full name"
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-[#141B17]/15 bg-[#F6F3EC] text-sm text-[#141B17] placeholder:text-[#607066]/65 focus:outline-none focus:border-[#0E6B4E] transition-colors"
-                          />
-                        </div>
-
-                        <div>
-                          <label
-                            htmlFor="folio-email"
-                            className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#526058] mb-1.5"
-                          >
-                            Email Address *
-                          </label>
-                          <input
-                            id="folio-email"
-                            type="email"
-                            required
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="you@company.com"
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-[#141B17]/15 bg-[#F6F3EC] text-sm text-[#141B17] placeholder:text-[#607066]/65 focus:outline-none focus:border-[#0E6B4E] transition-colors"
-                          />
-                        </div>
-                      </div>
-
+                  {savedPass ? (
+                    /* ========================================================
+                       RETURNING VISITOR: 1-CLICK RECOGNIZED GUEST CARD
+                       ======================================================== */
+                    <div className="flex flex-col justify-between h-full gap-6">
                       <div>
-                        <label
-                          htmlFor="folio-company"
-                          className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#526058] mb-1.5"
-                        >
-                          Company / Organisation (Optional)
-                        </label>
-                        <input
-                          id="folio-company"
-                          type="text"
-                          value={company}
-                          onChange={(e) => setCompany(e.target.value)}
-                          placeholder="Company, college, or studio name"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#141B17]/15 bg-[#F6F3EC] text-sm text-[#141B17] placeholder:text-[#607066]/65 focus:outline-none focus:border-[#0E6B4E] transition-colors"
-                        />
-                      </div>
-
-                      <div>
-                        <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#526058] mb-2">
-                          Your Role *
-                        </span>
-                        <div className="flex flex-wrap gap-2">
-                          {visitorRoles.map((r) => {
-                            const active = role === r;
-                            return (
-                              <button
-                                key={r}
-                                type="button"
-                                onClick={() => setRole(r)}
-                                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
-                                  active
-                                    ? "bg-[#141B17] text-[#F6F3EC] border-[#141B17]"
-                                    : "bg-white text-[#3C4A42] border-[#141B17]/15 hover:border-[#0E6B4E]"
-                                }`}
-                              >
-                                {r}
-                              </button>
-                            );
-                          })}
+                        <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] pb-4 border-b border-[#141B17]/10">
+                          <span className="text-[#0E6B4E] font-semibold">
+                            Returning Guest Pass
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[#607066]">
+                            <ShieldCheck size={12} className="text-[#0E6B4E]" />
+                            <span>Visit #{(savedPass.visitCount || 1) + 1}</span>
+                          </span>
                         </div>
-                      </div>
 
-                      {errorMsg && (
-                        <p className="text-xs text-red-600 font-medium">
-                          {errorMsg}
+                        <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#141B17] mt-5">
+                          Welcome back,{" "}
+                          <span className="italic text-[#0E6B4E]">
+                            {savedPass.name.split(" ")[0]}
+                          </span>
+                        </h2>
+                        <p className="text-sm text-[#526058] mt-2 leading-relaxed">
+                          Your guest pass is remembered from your earlier visit—no need to re-enter your details.
                         </p>
-                      )}
 
-                      <button
-                        type="submit"
-                        disabled={submitting || stamped}
-                        className="w-full mt-2 py-3.5 px-6 rounded-full bg-[#0E6B4E] hover:bg-[#141B17] text-[#F6F3EC] font-mono text-xs uppercase tracking-[0.16em] font-semibold flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-70"
-                      >
-                        <span>
-                          {stamped
-                            ? "Stamped! Entering Portfolio..."
-                            : submitting
-                            ? "Stamping Entry Pass..."
-                            : `Enter Portfolio of ${personalInfo.name}`}
-                        </span>
-                        <ArrowRight size={14} />
-                      </button>
-                    </form>
-                  </div>
+                        {/* Saved Guest Card */}
+                        <div className="mt-6 p-5 rounded-2xl border border-[#141B17]/14 bg-[#F6F3EC] space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0E6B4E] font-semibold">
+                              Active Guest Card
+                            </span>
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#0E6B4E]/12 text-[#0E6B4E] font-mono text-[10px] font-semibold">
+                              {savedPass.role}
+                            </span>
+                          </div>
 
-                  <p className="mt-4 text-[11px] text-[#607066] text-center">
-                    Your pass is remembered on this device so you won&apos;t be asked again on return visits.
-                  </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div>
+                              <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#607066]">
+                                Name
+                              </div>
+                              <div className="text-sm font-semibold text-[#141B17]">
+                                {savedPass.name}
+                              </div>
+                            </div>
+                            <div>
+                              <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#607066]">
+                                Email
+                              </div>
+                              <div className="text-sm text-[#3C4A42] truncate">
+                                {savedPass.email}
+                              </div>
+                            </div>
+                            {savedPass.company && (
+                              <div className="sm:col-span-2">
+                                <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#607066]">
+                                  Company / Organisation
+                                </div>
+                                <div className="text-sm text-[#3C4A42]">
+                                  {savedPass.company}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <button
+                          type="button"
+                          onClick={handleReturningContinue}
+                          disabled={submitting || stamped}
+                          className="w-full py-3.5 px-6 rounded-full bg-[#0E6B4E] hover:bg-[#141B17] text-[#F6F3EC] font-mono text-xs uppercase tracking-[0.16em] font-semibold flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-70"
+                        >
+                          <span>
+                            {stamped
+                              ? "Welcome Back! Entering..."
+                              : submitting
+                              ? "Checking In..."
+                              : `Continue as ${savedPass.name}`}
+                          </span>
+                          <ArrowRight size={14} />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleResetToNewVisitor}
+                          disabled={submitting || stamped}
+                          className="w-full py-2.5 px-4 rounded-full border border-[#141B17]/15 hover:border-[#0E6B4E] text-[#526058] hover:text-[#141B17] font-mono text-[11px] uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                        >
+                          <RefreshCw size={12} />
+                          <span>Not {savedPass.name.split(" ")[0]}? Switch Visitor</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    /* ========================================================
+                       FIRST-TIME / NEW VISITOR: FULL CHECK-IN FORM
+                       ======================================================== */
+                    <>
+                      <div>
+                        <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] pb-4 border-b border-[#141B17]/10">
+                          <span className="text-[#0E6B4E] font-semibold">
+                            Visitor Check-In
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[#607066]">
+                            <ShieldCheck size={12} className="text-[#0E6B4E]" />
+                            <span>Guest Log</span>
+                          </span>
+                        </div>
+
+                        <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#141B17] mt-5">
+                          Register Your Visit
+                        </h2>
+
+                        <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                              <label
+                                htmlFor="folio-name"
+                                className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#526058] mb-1.5"
+                              >
+                                Your Name *
+                              </label>
+                              <input
+                                id="folio-name"
+                                type="text"
+                                required
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                placeholder="Enter your full name"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-[#141B17]/15 bg-[#F6F3EC] text-sm text-[#141B17] placeholder:text-[#607066]/65 focus:outline-none focus:border-[#0E6B4E] transition-colors"
+                              />
+                            </div>
+
+                            <div>
+                              <label
+                                htmlFor="folio-email"
+                                className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#526058] mb-1.5"
+                              >
+                                Email Address *
+                              </label>
+                              <input
+                                id="folio-email"
+                                type="email"
+                                required
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                placeholder="you@company.com"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-[#141B17]/15 bg-[#F6F3EC] text-sm text-[#141B17] placeholder:text-[#607066]/65 focus:outline-none focus:border-[#0E6B4E] transition-colors"
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="folio-company"
+                              className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#526058] mb-1.5"
+                            >
+                              Company / Organisation (Optional)
+                            </label>
+                            <input
+                              id="folio-company"
+                              type="text"
+                              value={company}
+                              onChange={(e) => setCompany(e.target.value)}
+                              placeholder="Company, college, or studio name"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#141B17]/15 bg-[#F6F3EC] text-sm text-[#141B17] placeholder:text-[#607066]/65 focus:outline-none focus:border-[#0E6B4E] transition-colors"
+                            />
+                          </div>
+
+                          <div>
+                            <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#526058] mb-2">
+                              Your Role *
+                            </span>
+                            <div className="flex flex-wrap gap-2">
+                              {visitorRoles.map((r) => {
+                                const active = role === r;
+                                return (
+                                  <button
+                                    key={r}
+                                    type="button"
+                                    onClick={() => setRole(r)}
+                                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+                                      active
+                                        ? "bg-[#141B17] text-[#F6F3EC] border-[#141B17]"
+                                        : "bg-white text-[#3C4A42] border-[#141B17]/15 hover:border-[#0E6B4E]"
+                                    }`}
+                                  >
+                                    {r}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {errorMsg && (
+                            <p className="text-xs text-red-600 font-medium">
+                              {errorMsg}
+                            </p>
+                          )}
+
+                          <button
+                            type="submit"
+                            disabled={submitting || stamped}
+                            className="w-full mt-2 py-3.5 px-6 rounded-full bg-[#0E6B4E] hover:bg-[#141B17] text-[#F6F3EC] font-mono text-xs uppercase tracking-[0.16em] font-semibold flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-70"
+                          >
+                            <span>
+                              {stamped
+                                ? "Stamped! Entering Portfolio..."
+                                : submitting
+                                ? "Stamping Entry Pass..."
+                                : `Enter Portfolio of ${personalInfo.name}`}
+                            </span>
+                            <ArrowRight size={14} />
+                          </button>
+                        </form>
+                      </div>
+
+                      <p className="mt-4 text-[11px] text-[#607066] text-center">
+                        Next time you visit, your details will be saved as a 1-click guest pass.
+                      </p>
+                    </>
+                  )}
                 </div>
               </motion.div>
             )}
