@@ -20,6 +20,7 @@ export interface StoredVisitorPass {
   company?: string;
   stampedAt: string;
   visitCount?: number;
+  visitHistory?: string[];
 }
 
 interface VisitorFolioGateProps {
@@ -91,23 +92,25 @@ export default function VisitorFolioGate({
     setSubmitting(true);
     setErrorMsg("");
 
+    const now = new Date().toISOString();
     const passRecord: StoredVisitorPass = {
       name: name.trim(),
       email: email.trim(),
       role,
       company: company.trim() || undefined,
-      stampedAt: new Date().toISOString(),
+      stampedAt: now,
       visitCount: 1,
+      visitHistory: [now],
     };
 
     const messageSummary = [
-      `New Visitor checked into Kavya Varsini's Portfolio (Visit #1)`,
+      `NEW VISITOR (Visit #1) checked into Kavya Varsini's Portfolio`,
       `Name: ${passRecord.name}`,
       `Email: ${passRecord.email}`,
       `Role: ${passRecord.role}`,
       `Company / Organisation: ${passRecord.company || "Not provided"}`,
+      `First Visit Time: ${now}`,
       `Origin: ${typeof window !== "undefined" ? window.location.origin : ""}`,
-      `Time: ${passRecord.stampedAt}`,
     ].join("\n");
 
     await submitPortfolioForm({
@@ -127,43 +130,13 @@ export default function VisitorFolioGate({
     }, prefersReduced ? 280 : 900);
   };
 
-  // Returning visitor 1-click check-in
-  const handleReturningContinue = async () => {
+  // Return cleanly to portfolio when viewing saved guest pass
+  const handleReturningContinue = () => {
     if (!savedPass || submitting || stamped) return;
-
-    setSubmitting(true);
-    const nextCount = (savedPass.visitCount || 1) + 1;
-    const updatedPass: StoredVisitorPass = {
-      ...savedPass,
-      stampedAt: new Date().toISOString(),
-      visitCount: nextCount,
-    };
-
-    const messageSummary = [
-      `Returning Visitor entered Kavya Varsini's Portfolio (Visit #${nextCount})`,
-      `Name: ${updatedPass.name}`,
-      `Email: ${updatedPass.email}`,
-      `Role: ${updatedPass.role}`,
-      `Company / Organisation: ${updatedPass.company || "Not provided"}`,
-      `Origin: ${typeof window !== "undefined" ? window.location.origin : ""}`,
-      `Time: ${updatedPass.stampedAt}`,
-    ].join("\n");
-
-    await submitPortfolioForm({
-      kind: "visitor-pass",
-      name: updatedPass.name,
-      email: updatedPass.email,
-      role: updatedPass.role,
-      company: updatedPass.company,
-      message: messageSummary,
-    });
-
-    setSubmitting(false);
     setStamped(true);
-
     window.setTimeout(() => {
-      onAdmitted(updatedPass);
-    }, prefersReduced ? 240 : 650);
+      onAdmitted(savedPass);
+    }, prefersReduced ? 180 : 420);
   };
 
   const handleResetToNewVisitor = () => {
@@ -405,7 +378,7 @@ export default function VisitorFolioGate({
                           </span>
                           <span className="inline-flex items-center gap-1 text-[#607066]">
                             <ShieldCheck size={12} className="text-[#0E6B4E]" />
-                            <span>Visit #{(savedPass.visitCount || 1) + 1}</span>
+                            <span>Visit #{savedPass.visitCount || 1}</span>
                           </span>
                         </div>
 

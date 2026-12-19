@@ -69,7 +69,9 @@ export default function Footer({
             >
               <BookOpenCheck size={12} />
               <span>
-                {visitorPass ? `Guest: ${visitorPass.name}` : "Entry Folio"}
+                {visitorPass
+                  ? `Guest: ${visitorPass.name} (Visit #${visitorPass.visitCount || 1})`
+                  : "Entry Folio"}
               </span>
             </button>
 
