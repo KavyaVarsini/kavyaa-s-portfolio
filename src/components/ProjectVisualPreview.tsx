@@ -1,18 +1,134 @@
-import { ShoppingBag, Lock, Activity, Cpu, Search, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ShoppingBag, Lock, Activity, Cpu, Search, Sparkles, Maximize2 } from "lucide-react";
+import type { ProjectScreenshot } from "../data/portfolioData";
 
 interface ProjectVisualPreviewProps {
   type: "shopsphere" | "powerloom" | "femmora";
+  screenshots?: ProjectScreenshot[];
+  title?: string;
+  onExpand?: () => void;
+  fitMode?: "cover" | "contain";
 }
 
 /**
- * Bespoke architectural UI previews derived strictly from each project's
- * documented features and tech stack (zero stock photography).
+ * Renders real project screenshots with an interactive view switcher (e.g. Customer vs Admin)
+ * when provided, or bespoke architectural UI previews when screenshots are not yet attached.
  */
-export default function ProjectVisualPreview({ type }: ProjectVisualPreviewProps) {
+export default function ProjectVisualPreview({
+  type,
+  screenshots,
+  title = "Project",
+  onExpand,
+  fitMode = "cover",
+}: ProjectVisualPreviewProps) {
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  if (screenshots && screenshots.length > 0) {
+    const activeShot = screenshots[activeIdx] || screenshots[0];
+
+    return (
+      <div className="w-full h-full flex flex-col bg-[#0B100E] text-[#F6F3EC] select-none">
+        {/* Top Browser & Customer/Admin View Switcher Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-4 py-2.5 border-b border-white/10 bg-[#101814] shrink-0">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {screenshots.map((shot, idx) => {
+              const selected = idx === activeIdx;
+              return (
+                <button
+                  key={shot.label}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveIdx(idx);
+                  }}
+                  className={`px-2.5 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider transition-all cursor-pointer border ${
+                    selected
+                      ? "bg-[#34B384] text-[#0B100E] border-[#34B384] font-semibold"
+                      : "bg-white/[0.04] text-[#C8D2CC] border-white/10 hover:border-[#34B384]/50 hover:text-white"
+                  }`}
+                >
+                  {shot.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span
+              className={`px-2 py-0.5 rounded-full font-mono text-[9px] uppercase tracking-[0.14em] border ${
+                activeShot.group === "Customer"
+                  ? "bg-sky-500/15 border-sky-400/30 text-sky-300"
+                  : activeShot.group === "Supervisor"
+                  ? "bg-amber-500/15 border-amber-400/35 text-amber-300"
+                  : activeShot.group === "Admin"
+                  ? "bg-[#34B384]/15 border-[#34B384]/35 text-[#34B384]"
+                  : "bg-white/10 border-white/15 text-[#DDD5C7]"
+              }`}
+            >
+              {activeShot.group === "Supervisor"
+                ? "Supervisor Session"
+                : `${activeShot.group} Page`}
+            </span>
+
+            {onExpand && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onExpand();
+                }}
+                aria-label={`Expand ${title} preview`}
+                className="w-7 h-7 rounded-full bg-white/[0.06] border border-white/15 flex items-center justify-center text-white hover:border-[#34B384] transition-colors cursor-pointer"
+              >
+                <Maximize2 size={12} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Real Screenshot Viewport */}
+        <div
+          onClick={onExpand}
+          className={`relative flex-1 min-h-0 overflow-hidden bg-[#0A0E17] ${
+            onExpand ? "cursor-pointer" : ""
+          }`}
+        >
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={activeShot.src}
+              src={activeShot.src}
+              alt={`${title} — ${activeShot.label}`}
+              loading="lazy"
+              initial={{ opacity: 0.35, scale: 1.01 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0.35 }}
+              transition={{ duration: 0.25 }}
+              className={`w-full h-full ${
+                fitMode === "contain"
+                  ? "object-contain"
+                  : "object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              }`}
+            />
+          </AnimatePresence>
+        </div>
+
+        {/* Caption Strip */}
+        <div className="px-4 py-2 border-t border-white/10 bg-[#101814] flex items-center justify-between gap-3 shrink-0">
+          <p className="font-mono text-[10px] text-[#C8D2CC] truncate">
+            {activeShot.caption}
+          </p>
+          <span className="font-mono text-[10px] text-[#34B384] shrink-0">
+            {activeIdx + 1}/{screenshots.length}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   if (type === "shopsphere") {
     return (
       <div className="w-full h-full p-5 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-[#0F241C] via-[#132E24] to-[#0B1410] text-[#F6F3EC] select-none">
-        {/* Browser Chrome */}
         <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#34B384]" />
@@ -28,7 +144,6 @@ export default function ProjectVisualPreview({ type }: ProjectVisualPreviewProps
           </div>
         </div>
 
-        {/* Storefront UI Blueprint */}
         <div className="my-auto py-5 grid grid-cols-12 gap-4 items-center">
           <div className="col-span-12 sm:col-span-7 space-y-3">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#34B384]/15 border border-[#34B384]/35 font-mono text-[10px] uppercase tracking-wider text-[#34B384]">
@@ -38,45 +153,7 @@ export default function ProjectVisualPreview({ type }: ProjectVisualPreviewProps
             <h4 className="font-serif text-2xl sm:text-3xl font-semibold leading-tight">
               Dynamic Catalog &amp; Persistent Cart APIs
             </h4>
-            <div className="flex flex-wrap gap-2 pt-1">
-              {["/api/products", "/api/auth/jwt", "/api/cart", "/api/orders"].map((ep) => (
-                <span
-                  key={ep}
-                  className="px-2.5 py-1 rounded bg-black/30 border border-white/10 font-mono text-[10px] text-[#C8D2CC]"
-                >
-                  {ep}
-                </span>
-              ))}
-            </div>
           </div>
-
-          <div className="col-span-12 sm:col-span-5 grid grid-cols-2 gap-2.5">
-            {[
-              { name: "Catalog Filter", tag: "MongoDB Query" },
-              { name: "Cart State", tag: "React Context" },
-              { name: "JWT Guard", tag: "Express Middleware" },
-              { name: "Order Flow", tag: "REST Dispatch" },
-            ].map((card) => (
-              <div
-                key={card.name}
-                className="p-3 rounded-xl bg-white/[0.04] border border-white/10"
-              >
-                <div className="w-6 h-1 rounded-full bg-[#34B384] mb-2.5" />
-                <div className="font-condensed text-sm font-bold uppercase tracking-wide">
-                  {card.name}
-                </div>
-                <div className="font-mono text-[9px] text-[#9AA8A0] mt-0.5">
-                  {card.tag}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Footer Telemetry */}
-        <div className="flex items-center justify-between pt-3 border-t border-white/10 font-mono text-[10px] text-[#9AA8A0]">
-          <span>MongoDB · Express · React · Node</span>
-          <span className="text-[#34B384]">Full-Stack Capstone</span>
         </div>
       </div>
     );
@@ -91,7 +168,7 @@ export default function ProjectVisualPreview({ type }: ProjectVisualPreviewProps
             <span>Flask · SQLite Production Portal</span>
           </div>
           <span className="px-2.5 py-0.5 rounded-full bg-[#34B384]/20 border border-[#34B384]/40 font-mono text-[10px] text-[#34B384] font-semibold">
-            -40% Shift Conflicts
+            Shift &amp; Loom Monitor
           </span>
         </div>
 
@@ -99,7 +176,7 @@ export default function ProjectVisualPreview({ type }: ProjectVisualPreviewProps
           <div className="grid grid-cols-3 gap-2.5">
             {[
               { label: "Shift Engine", val: "Automated" },
-              { label: "Conflict Drop", val: "40%" },
+              { label: "Worker Logs", val: "Tracked" },
               { label: "Export Mode", val: "Audit CSV" },
             ].map((stat) => (
               <div
@@ -116,7 +193,6 @@ export default function ProjectVisualPreview({ type }: ProjectVisualPreviewProps
             ))}
           </div>
 
-          {/* Industrial Loom Shift Rows */}
           <div className="p-4 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
             <div className="flex items-center justify-between font-mono text-[10px] text-[#9AA8A0] uppercase">
               <span>Loom Allocation Matrix</span>
@@ -154,7 +230,6 @@ export default function ProjectVisualPreview({ type }: ProjectVisualPreviewProps
     );
   }
 
-  // Femmora Lookbook Preview
   return (
     <div className="w-full h-full p-5 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-[#2B2520] via-[#3A322B] to-[#1E1915] text-[#F6F3EC] select-none">
       <div className="flex items-center justify-between border-b border-white/10 pb-3.5">

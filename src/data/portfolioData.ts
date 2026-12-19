@@ -1,3 +1,10 @@
+export interface ProjectScreenshot {
+  label: string;
+  group: "Customer" | "Admin" | "Supervisor" | "Preview";
+  src: string;
+  caption: string;
+}
+
 export interface ProjectItem {
   id: string;
   index: string;
@@ -20,6 +27,7 @@ export interface ProjectItem {
     username: string;
     password: string;
   };
+  screenshots?: ProjectScreenshot[];
   previewType: "shopsphere" | "powerloom" | "femmora";
   accentTone: string;
 }
@@ -178,6 +186,44 @@ export const projects: ProjectItem[] = [
     impactMetric: "Featured Build",
     github: "https://github.com/KavyaVarsini/powerloom_salary_management",
     live: "https://kavyasenthil05.pythonanywhere.com/login",
+    screenshots: [
+      {
+        label: "Admin Dashboard",
+        group: "Admin",
+        src: "/projects/powerloom/powerloom-admin-dashboard.jpg",
+        caption: "Admin Dashboard — live worker metrics (92 total, 89 active), daily & weekly meters weaved, weekly salary, 7-day trend chart, and ML predictive alerts.",
+      },
+      {
+        label: "Bulk Matrix Entry",
+        group: "Admin",
+        src: "/projects/powerloom/powerloom-admin-bulk-entry.jpg",
+        caption: "Admin Bulk Daily Production Entry — loom gang block allocator, last-shift roster copy, and batch shift logging.",
+      },
+      {
+        label: "Daily History",
+        group: "Admin",
+        src: "/projects/powerloom/powerloom-admin-daily-history.jpg",
+        caption: "Admin Daily History — filterable worker & date logs with loom meters, shift hours, inline edits, and PDF export.",
+      },
+      {
+        label: "Production Report",
+        group: "Admin",
+        src: "/projects/powerloom/powerloom-admin-production-report.jpg",
+        caption: "Admin Production Report — date-range worker output aggregation with ML Weekly Forecast and bonus tracking.",
+      },
+      {
+        label: "PDF Export",
+        group: "Admin",
+        src: "/projects/powerloom/powerloom-admin-pdf-export.png",
+        caption: "Admin Exported PDF Report — formatted Jai Krishna Weaving Mills production & ML weekly forecast statement.",
+      },
+      {
+        label: "Supervisor Session",
+        group: "Supervisor",
+        src: "/projects/powerloom/powerloom-supervisor-session.jpg",
+        caption: "Supervisor Session (Role-Based Access, Dark Mode) — scoped floor operations menu (Dashboard, Daily Entry, Bulk Matrix, Daily History) and live alerts.",
+      },
+    ],
     previewType: "powerloom",
     accentTone: "#0E6B4E",
   },
@@ -210,6 +256,32 @@ export const projects: ProjectItem[] = [
       username: "adminshopsphere",
       password: "shopsphere@2511",
     },
+    screenshots: [
+      {
+        label: "Customer Storefront",
+        group: "Customer",
+        src: "/projects/shopsphere/shopsphere-customer.png",
+        caption: "Customer Storefront — live product search, category filtering, stock indicators, and instant order placement.",
+      },
+      {
+        label: "Admin Overview",
+        group: "Admin",
+        src: "/projects/shopsphere/shopsphere-admin-overview.png",
+        caption: "Admin Operations Overview — revenue analytics, completed vs. pending orders, monthly sales bar chart, and top spenders.",
+      },
+      {
+        label: "Admin Products",
+        group: "Admin",
+        src: "/projects/shopsphere/shopsphere-admin-products.png",
+        caption: "Admin Catalog Management — SKU pricing, stock alerts (In Stock, Low Stock, Out of Stock), restocking, and + Add Product.",
+      },
+      {
+        label: "Admin Orders",
+        group: "Admin",
+        src: "/projects/shopsphere/shopsphere-admin-orders.png",
+        caption: "Admin Orders Fulfillment — status filters (Completed, Pending, Cancelled), inline status updates, and order audit log.",
+      },
+    ],
     previewType: "shopsphere",
     accentTone: "#6E8B74",
   },
@@ -237,6 +309,32 @@ export const projects: ProjectItem[] = [
     ],
     github: "https://github.com/KavyaVarsini/femmora-frontend",
     live: "https://femmora-frontend.vercel.app/",
+    screenshots: [
+      {
+        label: "Storefront Home",
+        group: "Customer",
+        src: "/projects/femmora/femmora-home.jpg",
+        caption: "Femmora Home — editorial fashion hero, curated Featured Collection, wishlist toggles, and live search bar.",
+      },
+      {
+        label: "Our Collection",
+        group: "Customer",
+        src: "/projects/femmora/femmora-collection.jpg",
+        caption: "Our Collection — 16-item catalog with category filtering (Dresses, Tops, Jackets, Bottoms) and discount pricing.",
+      },
+      {
+        label: "Shopping Cart",
+        group: "Customer",
+        src: "/projects/femmora/femmora-cart.jpg",
+        caption: "Shopping Cart — interactive quantity controls, automatic GST (5%) and free-shipping calculation, and Order Summary.",
+      },
+      {
+        label: "My Orders",
+        group: "Customer",
+        src: "/projects/femmora/femmora-orders.jpg",
+        caption: "My Orders — itemized order tracking cards with processing status and order detail views.",
+      },
+    ],
     previewType: "femmora",
     accentTone: "#8D7B68",
   },

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, ExternalLink, Github, Maximize2, KeyRound } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Github, KeyRound } from "lucide-react";
 import { projects, type ProjectItem } from "../data/portfolioData";
 import ProjectVisualPreview from "./ProjectVisualPreview";
 import ProjectModal from "./ProjectModal";
@@ -56,20 +56,20 @@ export default function ProjectShowcase() {
           >
             {/* Large Visual Stage (7 cols) */}
             <div className="lg:col-span-7">
-              <button
-                type="button"
-                onClick={() => setSelectedProject(shopSphere)}
+              <div
                 data-cursor="VIEW PROJECT"
-                className="group relative w-full text-left rounded-3xl overflow-hidden border shadow-[var(--shadow-editorial)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-emerald)]"
+                className="group relative w-full rounded-3xl overflow-hidden border shadow-[var(--shadow-editorial)]"
                 style={{ borderColor: "var(--border-strong)" }}
               >
-                <div className="h-[320px] sm:h-[400px] transition-transform duration-700 ease-out group-hover:scale-[1.03]">
-                  <ProjectVisualPreview type={shopSphere.previewType} />
+                <div className="h-[340px] sm:h-[430px]">
+                  <ProjectVisualPreview
+                    type={shopSphere.previewType}
+                    screenshots={shopSphere.screenshots}
+                    title={shopSphere.title}
+                    onExpand={() => setSelectedProject(shopSphere)}
+                  />
                 </div>
-                <div className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-90 group-hover:scale-110 transition-transform">
-                  <Maximize2 size={15} />
-                </div>
-              </button>
+              </div>
             </div>
 
             {/* Editorial Dossier (5 cols) */}
@@ -258,20 +258,20 @@ export default function ProjectShowcase() {
 
             {/* Right Wide Visual Stage (7 cols + overlap) */}
             <div className="lg:col-span-7 order-1 lg:order-2">
-              <button
-                type="button"
-                onClick={() => setSelectedProject(powerLoom)}
+              <div
                 data-cursor="VIEW PROJECT"
-                className="group relative w-full text-left rounded-3xl overflow-hidden border shadow-[var(--shadow-editorial)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-emerald)]"
+                className="group relative w-full rounded-3xl overflow-hidden border shadow-[var(--shadow-editorial)]"
                 style={{ borderColor: "var(--border-strong)" }}
               >
-                <div className="h-[340px] sm:h-[430px] transition-transform duration-700 ease-out group-hover:scale-[1.03]">
-                  <ProjectVisualPreview type={powerLoom.previewType} />
+                <div className="h-[340px] sm:h-[430px]">
+                  <ProjectVisualPreview
+                    type={powerLoom.previewType}
+                    screenshots={powerLoom.screenshots}
+                    title={powerLoom.title}
+                    onExpand={() => setSelectedProject(powerLoom)}
+                  />
                 </div>
-                <div className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-90 group-hover:scale-110 transition-transform">
-                  <Maximize2 size={15} />
-                </div>
-              </button>
+              </div>
             </div>
           </motion.article>
 
@@ -292,19 +292,19 @@ export default function ProjectShowcase() {
             <div className="grid grid-cols-1 lg:grid-cols-12">
               {/* Top/Left Wide Lookbook Canvas */}
               <div className="lg:col-span-7">
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(femmora)}
+                <div
                   data-cursor="VIEW PROJECT"
-                  className="group relative w-full h-full text-left overflow-hidden cursor-pointer block focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-emerald)]"
+                  className="group relative w-full h-full overflow-hidden"
                 >
-                  <div className="h-[310px] sm:h-[380px] lg:h-full transition-transform duration-700 ease-out group-hover:scale-[1.03]">
-                    <ProjectVisualPreview type={femmora.previewType} />
+                  <div className="h-[320px] sm:h-[400px] lg:h-full">
+                    <ProjectVisualPreview
+                      type={femmora.previewType}
+                      screenshots={femmora.screenshots}
+                      title={femmora.title}
+                      onExpand={() => setSelectedProject(femmora)}
+                    />
                   </div>
-                  <div className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-90 group-hover:scale-110 transition-transform">
-                    <Maximize2 size={15} />
-                  </div>
-                </button>
+                </div>
               </div>
 
               {/* Right Lookbook Colophon */}

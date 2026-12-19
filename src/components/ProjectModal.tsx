@@ -152,7 +152,12 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     </div>
                   </div>
                 ) : (
-                  <ProjectVisualPreview type={project.previewType} />
+                  <ProjectVisualPreview
+                    type={project.previewType}
+                    screenshots={project.screenshots}
+                    title={project.title}
+                    fitMode="contain"
+                  />
                 )}
               </div>
 
