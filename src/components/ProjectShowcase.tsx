@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, ExternalLink, Github, Maximize2 } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Github, Maximize2, KeyRound } from "lucide-react";
 import { projects, type ProjectItem } from "../data/portfolioData";
 import ProjectVisualPreview from "./ProjectVisualPreview";
 import ProjectModal from "./ProjectModal";
@@ -142,6 +142,28 @@ export default function ProjectShowcase() {
                   </a>
                 )}
               </div>
+
+              {shopSphere.demoCredentials && (
+                <div
+                  className="p-3 rounded-xl border flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: "var(--bg-elevated)",
+                    borderColor: "var(--border-hairline)",
+                  }}
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[var(--accent-emerald)] font-semibold uppercase tracking-wider text-[10px]">
+                    <KeyRound size={12} />
+                    <span>{shopSphere.demoCredentials.label || "Demo"}:</span>
+                  </span>
+                  <span className="text-[var(--text-primary)]">
+                    {shopSphere.demoCredentials.username}
+                  </span>
+                  <span className="text-[var(--text-muted)]">/</span>
+                  <span className="text-[var(--text-primary)]">
+                    {shopSphere.demoCredentials.password}
+                  </span>
+                </div>
+              )}
             </div>
           </motion.article>
 

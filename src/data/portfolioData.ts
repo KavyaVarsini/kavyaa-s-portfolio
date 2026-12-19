@@ -15,6 +15,11 @@ export interface ProjectItem {
   impactMetric?: string;
   github: string;
   live?: string;
+  demoCredentials?: {
+    label?: string;
+    username: string;
+    password: string;
+  };
   previewType: "shopsphere" | "powerloom" | "femmora";
   accentTone: string;
 }
@@ -200,6 +205,11 @@ export const projects: ProjectItem[] = [
     ],
     github: "https://github.com/KavyaVarsini/shopsphere",
     live: "https://shopsphere-livid-gamma.vercel.app/",
+    demoCredentials: {
+      label: "Admin Demo",
+      username: "adminshopsphere",
+      password: "shopsphere@2511",
+    },
     previewType: "shopsphere",
     accentTone: "#6E8B74",
   },

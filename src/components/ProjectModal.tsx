@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Github, ExternalLink, CheckCircle2, Layers, Eye, MonitorPlay } from "lucide-react";
+import { X, Github, ExternalLink, CheckCircle2, Layers, Eye, MonitorPlay, KeyRound, Copy, Check } from "lucide-react";
 import type { ProjectItem } from "../data/portfolioData";
 import ProjectVisualPreview from "./ProjectVisualPreview";
 
@@ -11,6 +11,13 @@ interface ProjectModalProps {
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   const [viewMode, setViewMode] = useState<"architecture" | "live">("architecture");
+  const [copiedField, setCopiedField] = useState<"user" | "pass" | null>(null);
+
+  const copyCredential = (field: "user" | "pass", value: string) => {
+    navigator.clipboard?.writeText(value).catch(() => {});
+    setCopiedField(field);
+    window.setTimeout(() => setCopiedField(null), 1600);
+  };
 
   useEffect(() => {
     setViewMode("architecture");
@@ -196,6 +203,61 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                       ))}
                     </ul>
                   </div>
+
+                  {project.demoCredentials && (
+                    <div
+                      className="p-4 rounded-xl border space-y-2"
+                      style={{
+                        backgroundColor: "var(--bg-secondary)",
+                        borderColor: "var(--border-hairline)",
+                      }}
+                    >
+                      <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent-emerald)] font-semibold">
+                        <KeyRound size={12} />
+                        <span>{project.demoCredentials.label || "Demo Access"}</span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            copyCredential("user", project.demoCredentials!.username)
+                          }
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors cursor-pointer"
+                          style={{
+                            backgroundColor: "var(--bg-primary)",
+                            borderColor: "var(--border-hairline)",
+                          }}
+                          title="Copy username"
+                        >
+                          <span>User: {project.demoCredentials.username}</span>
+                          {copiedField === "user" ? (
+                            <Check size={11} className="text-[var(--accent-emerald)]" />
+                          ) : (
+                            <Copy size={11} className="text-[var(--text-muted)]" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            copyCredential("pass", project.demoCredentials!.password)
+                          }
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors cursor-pointer"
+                          style={{
+                            backgroundColor: "var(--bg-primary)",
+                            borderColor: "var(--border-hairline)",
+                          }}
+                          title="Copy password"
+                        >
+                          <span>Pass: {project.demoCredentials.password}</span>
+                          {copiedField === "pass" ? (
+                            <Check size={11} className="text-[var(--accent-emerald)]" />
+                          ) : (
+                            <Copy size={11} className="text-[var(--text-muted)]" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                   <div>
                     <h4 className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent-emerald)] mb-2.5">
