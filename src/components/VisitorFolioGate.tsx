@@ -130,13 +130,53 @@ export default function VisitorFolioGate({
     }, prefersReduced ? 280 : 900);
   };
 
-  // Return cleanly to portfolio when viewing saved guest pass
-  const handleReturningContinue = () => {
+  // Returning visitor 1-click check-in (logs repeat visit & history every time they enter)
+  const handleReturningContinue = async () => {
     if (!savedPass || submitting || stamped) return;
+
+    setSubmitting(true);
+    const now = new Date().toISOString();
+    const nextCount = (savedPass.visitCount || 1) + 1;
+    const prevHistory = savedPass.visitHistory?.length
+      ? savedPass.visitHistory
+      : [savedPass.stampedAt];
+    const updatedPass: StoredVisitorPass = {
+      ...savedPass,
+      stampedAt: now,
+      visitCount: nextCount,
+      visitHistory: [...prevHistory, now],
+    };
+
+    const historyLines = updatedPass.visitHistory!.map((ts, i) => `  #${i + 1}: ${ts}`);
+    const messageSummary = [
+      `RETURN VISIT #${nextCount} — ${updatedPass.name} entered Kavya Varsini's Portfolio again`,
+      `Name: ${updatedPass.name}`,
+      `Email: ${updatedPass.email}`,
+      `Role: ${updatedPass.role}`,
+      `Company / Organisation: ${updatedPass.company || "Not provided"}`,
+      `Total Visits by This Visitor: ${nextCount}`,
+      `First Visit: ${prevHistory[0]}`,
+      `Latest Visit: ${now}`,
+      `Visit History:`,
+      ...historyLines,
+      `Origin: ${typeof window !== "undefined" ? window.location.origin : ""}`,
+    ].join("\n");
+
+    await submitPortfolioForm({
+      kind: "visitor-pass",
+      name: updatedPass.name,
+      email: updatedPass.email,
+      role: updatedPass.role,
+      company: updatedPass.company,
+      message: messageSummary,
+    });
+
+    setSubmitting(false);
     setStamped(true);
+
     window.setTimeout(() => {
-      onAdmitted(savedPass);
-    }, prefersReduced ? 180 : 420);
+      onAdmitted(updatedPass);
+    }, prefersReduced ? 220 : 620);
   };
 
   const handleResetToNewVisitor = () => {
@@ -378,7 +418,7 @@ export default function VisitorFolioGate({
                           </span>
                           <span className="inline-flex items-center gap-1 text-[#607066]">
                             <ShieldCheck size={12} className="text-[#0E6B4E]" />
-                            <span>Visit #{savedPass.visitCount || 1}</span>
+                            <span>Visit #{(savedPass.visitCount || 1) + 1}</span>
                           </span>
                         </div>
 

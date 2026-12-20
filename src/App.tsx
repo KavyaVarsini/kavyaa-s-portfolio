@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { ThemeProvider } from "./context/ThemeContext";
 import CustomCursor from "./components/CustomCursor";
@@ -18,14 +18,15 @@ import CredentialsVault from "./components/CredentialsVault";
 import Contact from "./components/Contact";
 import EnquiryModal from "./components/EnquiryModal";
 import Footer from "./components/Footer";
-import { submitPortfolioForm } from "./utils/formDelivery";
 
-const VISITOR_STORAGE_KEY = "kavya-visitor-pass-v1";
-const SESSION_ADMITTED_KEY = "kavya-session-admitted-v1";
+const VISITOR_STORAGE_KEY = "kavya-visitor-pass-v2";
+const LEGACY_VISITOR_STORAGE_KEY = "kavya-visitor-pass-v1";
+const SESSION_ADMITTED_KEY = "kavya-session-admitted-v2";
 
 function loadStoredPass(): StoredVisitorPass | null {
   if (typeof window === "undefined") return null;
   try {
+    window.localStorage.removeItem(LEGACY_VISITOR_STORAGE_KEY);
     const raw = window.localStorage.getItem(VISITOR_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredVisitorPass>;
@@ -49,62 +50,11 @@ function isSessionAdmitted(): boolean {
 
 export default function App() {
   const [visitorPass, setVisitorPass] = useState<StoredVisitorPass | null>(() => loadStoredPass());
-  // Only show the Guest Card on the very first visit; returning visitors enter seamlessly
-  const [folioOpen, setFolioOpen] = useState<boolean>(() => loadStoredPass() === null);
-  const [introVisible, setIntroVisible] = useState<boolean>(() => loadStoredPass() !== null);
+  // Every new visit/session enters through the Visitor Pass (1st visit = form, repeat = 1-click pass)
+  const [folioOpen, setFolioOpen] = useState<boolean>(() => !isSessionAdmitted());
+  const [introVisible, setIntroVisible] = useState<boolean>(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const loggedReturnVisitRef = useRef(false);
-
-  // Silently log repeat visits with full history whenever a recognized visitor returns in a new session
-  useEffect(() => {
-    if (loggedReturnVisitRef.current) return;
-    const saved = loadStoredPass();
-    if (!saved || isSessionAdmitted()) return;
-
-    loggedReturnVisitRef.current = true;
-    const now = new Date().toISOString();
-    const nextCount = (saved.visitCount || 1) + 1;
-    const prevHistory = saved.visitHistory?.length ? saved.visitHistory : [saved.stampedAt];
-    const updatedPass: StoredVisitorPass = {
-      ...saved,
-      stampedAt: now,
-      visitCount: nextCount,
-      visitHistory: [...prevHistory, now],
-    };
-
-    try {
-      window.localStorage.setItem(VISITOR_STORAGE_KEY, JSON.stringify(updatedPass));
-      window.sessionStorage.setItem(SESSION_ADMITTED_KEY, "1");
-    } catch {
-      // Ignore storage errors
-    }
-    setVisitorPass(updatedPass);
-
-    const historyLines = updatedPass.visitHistory!.map((ts, i) => `  #${i + 1}: ${ts}`);
-    const message = [
-      `RETURN VISIT #${nextCount} — ${updatedPass.name} visited Kavya Varsini's Portfolio again`,
-      `Name: ${updatedPass.name}`,
-      `Email: ${updatedPass.email}`,
-      `Role: ${updatedPass.role}`,
-      `Company / Organisation: ${updatedPass.company || "Not provided"}`,
-      `Total Visits by This Visitor: ${nextCount}`,
-      `First Visit: ${prevHistory[0]}`,
-      `Latest Visit: ${now}`,
-      `Visit History:`,
-      ...historyLines,
-      `Origin: ${typeof window !== "undefined" ? window.location.origin : ""}`,
-    ].join("\n");
-
-    void submitPortfolioForm({
-      kind: "visitor-pass",
-      name: updatedPass.name,
-      email: updatedPass.email,
-      role: updatedPass.role,
-      company: updatedPass.company,
-      message,
-    });
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -207,11 +157,7 @@ export default function App() {
           </main>
 
           {/* Section 11: Minimalist Editorial Footer */}
-          <Footer
-            onReplayIntro={() => setIntroVisible(true)}
-            onOpenFolio={handleReopenFolio}
-            visitorPass={visitorPass}
-          />
+          <Footer onReplayIntro={() => setIntroVisible(true)} />
 
           {/* Interactive Project Enquiry Modal */}
           <EnquiryModal
