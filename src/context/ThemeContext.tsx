@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { ThemeContext, type Theme } from "./useTheme";
 
-const STORAGE_KEY = "kavya-theme";
+const STORAGE_KEY = "kavya-theme-v2";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === "undefined") return "light";
+    if (typeof window === "undefined") return "dark";
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved === "dark" || saved === "light") return saved;
     } catch {
       // Ignore storage errors in restricted environments
     }
-    return "light";
+    return "dark";
   });
 
   useEffect(() => {
