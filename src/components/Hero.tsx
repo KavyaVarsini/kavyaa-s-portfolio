@@ -28,7 +28,7 @@ export default function Hero({ onOpenEnquiry }: HeroProps) {
   // Pull-cord physics
   const pullY = useMotionValue(0);
   const smoothPullY = useSpring(pullY, { stiffness: 360, damping: 24 });
-  const cordHeight = useTransform(smoothPullY, [0, 56], [48, 96]);
+  const cordHeight = useTransform(smoothPullY, [0, 56], [30, 78]);
   const toggledDuringDragRef = useRef(false);
 
   const { scrollYProgress } = useScroll({
@@ -285,10 +285,10 @@ export default function Hero({ onOpenEnquiry }: HeroProps) {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.95, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full max-w-[420px] pt-20 pb-8"
+            className="relative w-full max-w-[420px] pt-24 pb-8"
           >
             {/* Interactive Hanging Pendant Light & Pull Cord (Pull down to toggle Dark/Light Mode!) */}
-            <div className="absolute -top-6 right-4 sm:right-6 z-30 flex items-start gap-2.5">
+            <div className="absolute -top-5 right-3 sm:right-4 z-30 flex items-start gap-2.5">
               {/* Subtle Hint Pill */}
               <div
                 className="hidden sm:flex items-center gap-1.5 mt-11 px-2.5 py-1 rounded-full border font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--text-muted)] shadow-sm pointer-events-none select-none"
@@ -345,7 +345,7 @@ export default function Hero({ onOpenEnquiry }: HeroProps) {
                 />
 
                 {/* Interactive Draggable Beaded Pull-Chain Switch */}
-                <div className="absolute top-[68px] right-2 flex flex-col items-center">
+                <div className="absolute top-[64px] -right-1 flex flex-col items-center">
                   {/* Dynamic Stretching Chain */}
                   <motion.div
                     style={{ height: cordHeight }}
@@ -390,7 +390,7 @@ export default function Hero({ onOpenEnquiry }: HeroProps) {
             {/* Offset Architectural Frame Backing (Editorial Asymmetric) */}
             <div
               aria-hidden="true"
-              className="absolute top-24 -left-4 right-5 bottom-12 rounded-2xl border pointer-events-none"
+              className="absolute top-28 -left-4 right-5 bottom-12 rounded-2xl border pointer-events-none"
               style={{
                 borderColor: "var(--accent-emerald)",
                 opacity: 0.35,
@@ -398,7 +398,7 @@ export default function Hero({ onOpenEnquiry }: HeroProps) {
             />
             <div
               aria-hidden="true"
-              className="absolute top-20 -left-7 w-7 h-7 border-t-2 border-l-2 pointer-events-none"
+              className="absolute top-24 -left-7 w-7 h-7 border-t-2 border-l-2 pointer-events-none"
               style={{ borderColor: "var(--accent-emerald)" }}
             />
 
@@ -421,8 +421,8 @@ export default function Hero({ onOpenEnquiry }: HeroProps) {
                   borderColor: "var(--border-strong)",
                 }}
               >
-                {/* Top Editorial Index Strip */}
-                <div className="absolute top-3.5 left-4 right-4 z-10 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-[#F6F3EC]/85 pointer-events-none">
+                {/* Top Editorial Index Strip (aligned left so pull-cord switch stays completely clear) */}
+                <div className="absolute top-3.5 left-4 z-10 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-[#F6F3EC]/85 pointer-events-none">
                   <span className="px-2.5 py-1 rounded-full bg-[#0B100E]/65 backdrop-blur-md border border-white/15">
                     Edition 2026
                   </span>
