@@ -19,6 +19,7 @@ const navLinks = [
   { label: "Development", href: "#development" },
   { label: "Analytics", href: "#analytics" },
   { label: "Skills", href: "#skills" },
+  { label: "Certificates", href: "#certificates" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -153,7 +154,7 @@ export default function Navbar({ onOpenEnquiry, onOpenPalette }: NavbarProps) {
                     e.preventDefault();
                     navigateTo(item.href);
                   }}
-                  className={`relative px-3 py-1.5 text-xs font-medium tracking-wide rounded-full transition-colors whitespace-nowrap ${
+                  className={`relative px-2.5 py-1.5 text-xs font-medium tracking-wide rounded-full transition-colors whitespace-nowrap ${
                     isActive
                       ? "text-[var(--text-on-contrast)]"
                       : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"

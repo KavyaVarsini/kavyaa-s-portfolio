@@ -20,6 +20,7 @@ const footerNav = [
   { label: "Development", href: "#development" },
   { label: "Analytics", href: "#analytics" },
   { label: "Skills", href: "#skills" },
+  { label: "Certificates", href: "#certificates" },
   { label: "Contact", href: "#contact" },
 ];
 

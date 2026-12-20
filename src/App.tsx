@@ -14,6 +14,7 @@ import ProjectShowcase from "./components/ProjectShowcase";
 import DevelopmentShowcase from "./components/DevelopmentShowcase";
 import DataAnalyticsShowcase from "./components/DataAnalyticsShowcase";
 import SkillsExperience from "./components/SkillsExperience";
+import CredentialsVault from "./components/CredentialsVault";
 import Contact from "./components/Contact";
 import EnquiryModal from "./components/EnquiryModal";
 import Footer from "./components/Footer";
@@ -195,8 +196,11 @@ export default function App() {
             {/* Section 08: Data Analytics & Research Showcase */}
             <DataAnalyticsShowcase />
 
-            {/* Section 09: Interactive Skills & Credentials Vault */}
+            {/* Section 09: Interactive Skills */}
             <SkillsExperience />
+
+            {/* Separate Credentials Section (4 + 1 Interactive Deck & Live Inspector) */}
+            <CredentialsVault />
 
             {/* Section 10: Contact Experience */}
             <Contact onOpenEnquiry={() => setEnquiryOpen(true)} />

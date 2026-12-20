@@ -72,7 +72,8 @@ export default function CommandPalette({
       { id: "sec-projects", group: "Sections", label: "Project Gallery", hint: "#projects", icon: <Compass size={14} />, run: () => goTo("#projects") },
       { id: "sec-dev", group: "Sections", label: "Full-Stack Development Wall", hint: "#development", icon: <Compass size={14} />, run: () => goTo("#development") },
       { id: "sec-analytics", group: "Sections", label: "Data Analytics & Intelligence", hint: "#analytics", icon: <Compass size={14} />, run: () => goTo("#analytics") },
-      { id: "sec-skills", group: "Sections", label: "Skills & Verified Certificates", hint: "#skills", icon: <Compass size={14} />, run: () => goTo("#skills") },
+      { id: "sec-skills", group: "Sections", label: "Interactive Skills Matrix", hint: "#skills", icon: <Compass size={14} />, run: () => goTo("#skills") },
+      { id: "sec-certificates", group: "Sections", label: "Verified Certificates Deck (23)", hint: "#certificates", icon: <Compass size={14} />, run: () => goTo("#certificates") },
       { id: "sec-contact", group: "Sections", label: "Contact & Local IST Status", hint: "#contact", icon: <Compass size={14} />, run: () => goTo("#contact") },
     ];
 
