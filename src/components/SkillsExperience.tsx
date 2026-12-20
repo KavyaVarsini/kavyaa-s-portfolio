@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Award, ExternalLink, ShieldCheck, X, Download, Eye } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import {
+  Award,
+  ExternalLink,
+  ShieldCheck,
+  X,
+  Download,
+  Maximize2,
+  ChevronLeft,
+  ChevronRight,
+  Layers,
+} from "lucide-react";
 import {
   skillClusters,
   certifications,
@@ -11,7 +21,6 @@ import {
 import { MagneticWrapper } from "./MagneticButton";
 
 type FilterCategory = "All" | SkillCluster["id"];
-type CertFilter = "All" | CertificationCategory;
 
 const filterTabs: FilterCategory[] = [
   "All",
@@ -22,37 +31,50 @@ const filterTabs: FilterCategory[] = [
   "Tools & Platforms",
 ];
 
-const certFilterTabs: CertFilter[] = [
-  "All",
-  "Engineering & Cloud",
-  "Data & AI",
-  "Internship & Hackathons",
-  "Community & Social",
+const certTracks: { id: CertificationCategory; label: string }[] = [
+  { id: "Engineering & Cloud", label: "Engineering & Cloud" },
+  { id: "Data & AI", label: "Data & AI" },
+  { id: "Internship & Hackathons", label: "Internship & Hackathons" },
+  { id: "Community & Social", label: "IEEE & Community" },
 ];
 
 export default function SkillsExperience() {
+  const prefersReduced = useReducedMotion();
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("All");
-  const [activeCertFilter, setActiveCertFilter] = useState<CertFilter>("All");
-  const [selectedCert, setSelectedCert] = useState<CertificationItem | null>(null);
+  const [activeTrack, setActiveTrack] = useState<CertificationCategory>("Engineering & Cloud");
+  const [cardIndex, setCardIndex] = useState(0);
+  const [fullscreenCert, setFullscreenCert] = useState<CertificationItem | null>(null);
 
   const visibleClusters =
     activeFilter === "All"
       ? skillClusters
       : skillClusters.filter((cluster) => cluster.id === activeFilter);
 
-  const visibleCerts =
-    activeCertFilter === "All"
-      ? certifications
-      : certifications.filter((cert) => cert.category === activeCertFilter);
+  const trackCerts = certifications.filter((c) => c.category === activeTrack);
+  const safeIndex = cardIndex < trackCerts.length ? cardIndex : 0;
+  const activeCert = trackCerts[safeIndex] || certifications[0];
+
+  const handleTrackChange = (track: CertificationCategory) => {
+    setActiveTrack(track);
+    setCardIndex(0);
+  };
+
+  const prevCard = () => {
+    setCardIndex((prev) => (prev - 1 + trackCerts.length) % trackCerts.length);
+  };
+
+  const nextCard = () => {
+    setCardIndex((prev) => (prev + 1) % trackCerts.length);
+  };
 
   useEffect(() => {
-    if (!selectedCert) return;
+    if (!fullscreenCert) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedCert(null);
+      if (e.key === "Escape") setFullscreenCert(null);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedCert]);
+  }, [fullscreenCert]);
 
   return (
     <section
@@ -64,7 +86,7 @@ export default function SkillsExperience() {
       }}
     >
       <div className="max-w-7xl mx-auto space-y-20">
-        {/* Header + Category Filter Pills */}
+        {/* Header + Skill Category Filter Pills */}
         <div>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-10">
             <div className="lg:col-span-7">
@@ -169,145 +191,322 @@ export default function SkillsExperience() {
           </AnimatePresence>
         </motion.div>
 
-        {/* Verified Certifications Vault */}
+        {/* ================================================================
+            PROPOSAL 4 + 1: INTERACTIVE CREDENTIAL DECK + CURATOR LIVE DESK
+            ================================================================ */}
         <div
           id="certifications"
-          className="pt-12 border-t space-y-8"
+          className="pt-14 border-t space-y-8"
           style={{ borderColor: "var(--border-hairline)" }}
         >
+          {/* Section Header + Track Switcher */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.22em] text-[var(--accent-emerald)] mb-2">
-                Verified Certificates ({certifications.length})
+                Curator&apos;s Vault · {certifications.length} Verified Credentials
               </p>
               <h3 className="font-serif text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
-                Credentials, Cloud &amp; Simulations
+                Credential Deck &amp; Live Inspector
               </h3>
             </div>
-            <span className="font-mono text-xs text-[var(--text-muted)]">
-              Click any credential to preview PDF / image inline
-            </span>
+
+            {/* 4 Compact Track Tabs */}
+            <div
+              role="tablist"
+              aria-label="Certificate Tracks"
+              className="flex flex-wrap gap-2"
+            >
+              {certTracks.map((track) => {
+                const selected = activeTrack === track.id;
+                const count = certifications.filter((c) => c.category === track.id).length;
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => handleTrackChange(track.id)}
+                    className={`px-3.5 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.12em] transition-all cursor-pointer border ${
+                      selected
+                        ? "bg-[var(--bg-contrast)] text-[var(--text-on-contrast)] border-[var(--bg-contrast)]"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)] border-[var(--border-hairline)]"
+                    }`}
+                  >
+                    {track.label} ({count})
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Certificate Category Filter Pills */}
-          <div
-            role="tablist"
-            aria-label="Certificate Categories"
-            className="flex flex-wrap gap-2 pb-4 border-b"
-            style={{ borderColor: "var(--border-hairline)" }}
-          >
-            {certFilterTabs.map((tab) => {
-              const selected = activeCertFilter === tab;
-              const count =
-                tab === "All"
-                  ? certifications.length
-                  : certifications.filter((c) => c.category === tab).length;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActiveCertFilter(tab)}
-                  className={`px-3.5 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.12em] transition-all cursor-pointer border ${
-                    selected
-                      ? "bg-[var(--bg-contrast)] text-[var(--text-on-contrast)] border-[var(--bg-contrast)]"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)] border-[var(--border-hairline)]"
-                  }`}
-                >
-                  {tab} ({count})
-                </button>
-              );
-            })}
-          </div>
-
-          <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <AnimatePresence mode="popLayout">
-              {visibleCerts.map((cert) => (
-                <motion.button
-                  layout
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.25 }}
-                  key={`${cert.credentialId}-${cert.title}`}
-                  type="button"
-                  onClick={() => setSelectedCert(cert)}
-                  data-cursor="PREVIEW"
-                  className="group p-6 rounded-2xl border flex flex-col justify-between text-left transition-all hover:-translate-y-1 hover:border-[var(--accent-emerald)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-emerald)]"
-                  style={{
-                    backgroundColor: "var(--bg-elevated)",
-                    borderColor: "var(--border-hairline)",
-                  }}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-[var(--accent-emerald-soft)] text-[var(--accent-emerald)] font-semibold truncate max-w-[70%]">
-                        {cert.issuer}
-                      </span>
-                      <span className="font-mono text-[11px] text-[var(--text-muted)] shrink-0">
-                        {cert.date}
-                      </span>
-                    </div>
-
-                    <h4 className="font-serif text-xl font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-emerald)] transition-colors flex items-start gap-2 leading-snug">
-                      <Award size={17} className="text-[var(--accent-emerald)] shrink-0 mt-1" />
-                      <span>{cert.title}</span>
-                    </h4>
-
-                    {cert.highlight && (
-                      <div className="mt-2 inline-block font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded border border-[var(--accent-emerald)]/35 text-[var(--accent-emerald)]">
-                        {cert.highlight}
-                      </div>
-                    )}
-
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {cert.skillsAcquired.map((sk) => (
-                        <span
-                          key={sk}
-                          className="font-mono text-[10px] px-2 py-0.5 rounded border text-[var(--text-muted)]"
-                          style={{ borderColor: "var(--border-hairline)" }}
-                        >
-                          {sk}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
+          {/* 2-Column Interactive Stage: Left = Fanned Deck (4) | Right = Live Preview Desk (1) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* LEFT (5 cols): Fanned Interactive Card Deck */}
+            <div className="lg:col-span-5 flex flex-col justify-between gap-5">
+              <div className="relative pt-3 pb-4 px-2">
+                {/* Back Stacked Deck Cards (Visual Depth) */}
+                {trackCerts.length > 2 && (
                   <div
-                    className="mt-6 pt-3.5 border-t w-full flex items-center justify-between gap-2 font-mono text-[11px]"
+                    aria-hidden="true"
+                    className="absolute inset-x-5 top-5 bottom-2 rounded-3xl border opacity-45 rotate-2 pointer-events-none"
+                    style={{
+                      backgroundColor: "var(--bg-secondary)",
+                      borderColor: "var(--border-strong)",
+                    }}
+                  />
+                )}
+                {trackCerts.length > 1 && (
+                  <div
+                    aria-hidden="true"
+                    onClick={nextCard}
+                    className="absolute inset-x-3.5 top-4 bottom-3 rounded-3xl border opacity-75 -rotate-1 cursor-pointer transition-transform hover:-rotate-2"
+                    style={{
+                      backgroundColor: "var(--bg-secondary)",
+                      borderColor: "var(--border-strong)",
+                    }}
+                  />
+                )}
+
+                {/* Active Top Deck Card */}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`${activeTrack}-${activeCert.credentialId}-${activeCert.title}`}
+                    initial={
+                      prefersReduced
+                        ? { opacity: 0 }
+                        : { opacity: 0, x: 24, rotate: 2, scale: 0.97 }
+                    }
+                    animate={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
+                    exit={
+                      prefersReduced
+                        ? { opacity: 0 }
+                        : { opacity: 0, x: -24, rotate: -2, scale: 0.97 }
+                    }
+                    transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative z-10 p-6 sm:p-7 rounded-3xl border shadow-[var(--shadow-editorial)] min-h-[340px] flex flex-col justify-between"
+                    style={{
+                      backgroundColor: "var(--bg-elevated)",
+                      borderColor: "var(--accent-emerald)",
+                    }}
+                  >
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-[var(--accent-emerald-soft)] text-[var(--accent-emerald)] font-semibold">
+                          <Layers size={11} />
+                          <span>
+                            Card 0{safeIndex + 1} / 0{trackCerts.length}
+                          </span>
+                        </span>
+                        <span className="font-mono text-xs text-[var(--text-muted)]">
+                          {activeCert.date}
+                        </span>
+                      </div>
+
+                      <div>
+                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)] mb-1.5">
+                          {activeCert.issuer}
+                        </p>
+                        <h4 className="font-serif text-2xl sm:text-[1.7rem] font-semibold text-[var(--text-primary)] leading-snug flex items-start gap-2.5">
+                          <Award
+                            size={20}
+                            className="text-[var(--accent-emerald)] shrink-0 mt-1"
+                          />
+                          <span>{activeCert.title}</span>
+                        </h4>
+                      </div>
+
+                      {activeCert.highlight && (
+                        <div className="inline-block font-mono text-[10px] uppercase tracking-wider px-3 py-1 rounded-full border border-[var(--accent-emerald)]/40 text-[var(--accent-emerald)] font-semibold">
+                          {activeCert.highlight}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {activeCert.skillsAcquired.map((sk) => (
+                          <span
+                            key={sk}
+                            className="font-mono text-[10px] px-2.5 py-1 rounded-md border text-[var(--text-secondary)]"
+                            style={{
+                              backgroundColor: "var(--bg-primary)",
+                              borderColor: "var(--border-hairline)",
+                            }}
+                          >
+                            {sk}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div
+                      className="mt-6 pt-4 border-t flex items-center justify-between gap-3 font-mono text-[11px]"
+                      style={{ borderColor: "var(--border-hairline)" }}
+                    >
+                      <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)] truncate">
+                        <ShieldCheck
+                          size={13}
+                          className="text-[var(--accent-emerald)] shrink-0"
+                        />
+                        <span className="truncate">{activeCert.credentialId}</span>
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={nextCard}
+                        className="shrink-0 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent-emerald)] hover:underline cursor-pointer"
+                      >
+                        Flip Next →
+                      </button>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Deck Navigation Controls + Compact Dot Index */}
+              <div
+                className="p-3.5 rounded-2xl border flex items-center justify-between gap-3"
+                style={{
+                  backgroundColor: "var(--bg-elevated)",
+                  borderColor: "var(--border-hairline)",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={prevCard}
+                  aria-label="Previous certificate in deck"
+                  className="w-9 h-9 rounded-full border flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--accent-emerald)] hover:text-[var(--accent-emerald)] transition-colors cursor-pointer"
+                  style={{ borderColor: "var(--border-hairline)" }}
+                >
+                  <ChevronLeft size={16} />
+                </button>
+
+                {/* Quick Jump Dots + Active Track Title Pills */}
+                <div className="flex items-center gap-1.5 flex-wrap justify-center">
+                  {trackCerts.map((c, idx) => {
+                    const active = idx === safeIndex;
+                    return (
+                      <button
+                        key={c.title}
+                        type="button"
+                        onClick={() => setCardIndex(idx)}
+                        aria-label={`Select ${c.title}`}
+                        title={c.title}
+                        className={`h-2 rounded-full transition-all cursor-pointer ${
+                          active
+                            ? "w-6 bg-[var(--accent-emerald)]"
+                            : "w-2 bg-[var(--border-strong)] hover:bg-[var(--accent-sage)]"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={nextCard}
+                  aria-label="Next certificate in deck"
+                  className="w-9 h-9 rounded-full border flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--accent-emerald)] hover:text-[var(--accent-emerald)] transition-colors cursor-pointer"
+                  style={{ borderColor: "var(--border-hairline)" }}
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            </div>
+
+            {/* RIGHT (7 cols): Curator's Live Embedded Inspection Desk */}
+            <div
+              className="lg:col-span-7 rounded-3xl border overflow-hidden shadow-[var(--shadow-editorial)] flex flex-col"
+              style={{
+                backgroundColor: "var(--bg-elevated)",
+                borderColor: "var(--border-strong)",
+              }}
+            >
+              {/* Desk Header Bar */}
+              <div
+                className="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3"
+                style={{
+                  borderColor: "var(--border-hairline)",
+                  backgroundColor: "var(--bg-secondary)",
+                }}
+              >
+                <div className="min-w-0">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent-emerald)] block">
+                    Live Document Inspector
+                  </span>
+                  <span className="text-xs font-medium text-[var(--text-primary)] truncate block">
+                    {activeCert.title} — {activeCert.issuer}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={activeCert.pdfUrl}
+                    download
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-mono text-[10px] uppercase tracking-wider text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors"
                     style={{ borderColor: "var(--border-hairline)" }}
                   >
-                    <span className="inline-flex items-center gap-1 text-[var(--text-muted)] truncate">
-                      <ShieldCheck size={12} className="text-[var(--accent-emerald)] shrink-0" />
-                      <span className="truncate">{cert.credentialId}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[var(--accent-emerald)] shrink-0">
-                      <Eye size={12} />
-                      <span>Preview</span>
-                    </span>
-                  </div>
-                </motion.button>
-              ))}
-            </AnimatePresence>
-          </motion.div>
+                    <Download size={12} />
+                    <span>Save</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setFullscreenCert(activeCert)}
+                    data-cursor="EXPAND"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider text-[#F6F3EC] cursor-pointer transition-opacity hover:opacity-90"
+                    style={{ backgroundColor: "var(--accent-emerald)" }}
+                  >
+                    <Maximize2 size={11} />
+                    <span>Fullscreen</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Embedded Live Document Viewport */}
+              <div className="relative flex-1 min-h-[340px] sm:min-h-[410px] bg-[#0B100E] flex items-center justify-center overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeCert.pdfUrl}
+                    initial={{ opacity: 0.35 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0.35 }}
+                    transition={{ duration: 0.25 }}
+                    className="w-full h-full min-h-[340px] sm:min-h-[410px] flex items-center justify-center"
+                  >
+                    {activeCert.fileType === "image" ? (
+                      <img
+                        src={activeCert.pdfUrl}
+                        alt={`${activeCert.title} certificate`}
+                        className="max-w-full max-h-[410px] object-contain p-3"
+                      />
+                    ) : (
+                      <iframe
+                        src={`${activeCert.pdfUrl}#view=FitH&toolbar=0`}
+                        title={`${activeCert.title} Preview`}
+                        className="w-full h-full min-h-[340px] sm:min-h-[410px] border-0"
+                        loading="lazy"
+                      />
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* ================================================================
-          INLINE CERTIFICATE PDF / IMAGE LIGHTBOX MODAL
+          FULLSCREEN CERTIFICATE LIGHTBOX MODAL
           ================================================================ */}
       <AnimatePresence>
-        {selectedCert && (
+        {fullscreenCert && (
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label={`${selectedCert.title} Certificate Preview`}
+            aria-label={`${fullscreenCert.title} Certificate Preview`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            onClick={() => setSelectedCert(null)}
+            onClick={() => setFullscreenCert(null)}
             className="fixed inset-0 z-[115] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
           >
             <motion.div
@@ -322,7 +521,6 @@ export default function SkillsExperience() {
                 borderColor: "var(--border-strong)",
               }}
             >
-              {/* Modal Header */}
               <div
                 className="flex items-start justify-between gap-4 px-6 py-4 border-b shrink-0"
                 style={{ borderColor: "var(--border-hairline)" }}
@@ -330,20 +528,20 @@ export default function SkillsExperience() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-[var(--accent-emerald-soft)] text-[var(--accent-emerald)] font-semibold">
-                      {selectedCert.issuer}
+                      {fullscreenCert.issuer}
                     </span>
                     <span className="font-mono text-xs text-[var(--text-muted)]">
-                      ID: {selectedCert.credentialId} · {selectedCert.date}
+                      ID: {fullscreenCert.credentialId} · {fullscreenCert.date}
                     </span>
                   </div>
                   <h4 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-                    {selectedCert.title}
+                    {fullscreenCert.title}
                   </h4>
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => setSelectedCert(null)}
+                  onClick={() => setFullscreenCert(null)}
                   aria-label="Close certificate preview"
                   className="w-9 h-9 rounded-full border flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--accent-emerald)] cursor-pointer shrink-0"
                   style={{ borderColor: "var(--border-hairline)" }}
@@ -352,24 +550,22 @@ export default function SkillsExperience() {
                 </button>
               </div>
 
-              {/* Embedded PDF or Image Stage */}
               <div className="flex-1 min-h-[380px] sm:min-h-[480px] bg-[#0B100E] flex items-center justify-center overflow-auto">
-                {selectedCert.fileType === "image" ? (
+                {fullscreenCert.fileType === "image" ? (
                   <img
-                    src={selectedCert.pdfUrl}
-                    alt={`${selectedCert.title} certificate`}
+                    src={fullscreenCert.pdfUrl}
+                    alt={`${fullscreenCert.title} certificate`}
                     className="max-w-full max-h-[68vh] object-contain p-3"
                   />
                 ) : (
                   <iframe
-                    src={`${selectedCert.pdfUrl}#view=FitH`}
-                    title={`${selectedCert.title} PDF`}
+                    src={`${fullscreenCert.pdfUrl}#view=FitH`}
+                    title={`${fullscreenCert.title} PDF`}
                     className="w-full h-full min-h-[380px] sm:min-h-[480px] border-0"
                   />
                 )}
               </div>
 
-              {/* Modal Footer */}
               <div
                 className="px-6 py-4 border-t flex flex-wrap items-center justify-between gap-3 shrink-0"
                 style={{
@@ -378,7 +574,7 @@ export default function SkillsExperience() {
                 }}
               >
                 <div className="flex flex-wrap gap-1.5">
-                  {selectedCert.skillsAcquired.map((sk) => (
+                  {fullscreenCert.skillsAcquired.map((sk) => (
                     <span
                       key={sk}
                       className="font-mono text-[10px] px-2.5 py-1 rounded-full border text-[var(--text-muted)]"
@@ -391,7 +587,7 @@ export default function SkillsExperience() {
 
                 <div className="flex items-center gap-2.5">
                   <a
-                    href={selectedCert.pdfUrl}
+                    href={fullscreenCert.pdfUrl}
                     download
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] hover:border-[var(--accent-emerald)] transition-colors"
                     style={{ borderColor: "var(--border-strong)" }}
@@ -400,7 +596,7 @@ export default function SkillsExperience() {
                     <span>Download</span>
                   </a>
                   <a
-                    href={selectedCert.pdfUrl}
+                    href={fullscreenCert.pdfUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full font-mono text-xs uppercase tracking-wider text-[#F6F3EC] transition-opacity hover:opacity-90"
