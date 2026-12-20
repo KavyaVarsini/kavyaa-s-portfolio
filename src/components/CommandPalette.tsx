@@ -15,7 +15,7 @@ import {
   Compass,
   FolderGit2,
 } from "lucide-react";
-import { personalInfo, projects } from "../data/portfolioData";
+import { personalInfo, projects, certifications } from "../data/portfolioData";
 import { useTheme } from "../context/useTheme";
 
 interface CommandPaletteProps {
@@ -73,7 +73,7 @@ export default function CommandPalette({
       { id: "sec-dev", group: "Sections", label: "Full-Stack Development Wall", hint: "#development", icon: <Compass size={14} />, run: () => goTo("#development") },
       { id: "sec-analytics", group: "Sections", label: "Data Analytics & Intelligence", hint: "#analytics", icon: <Compass size={14} />, run: () => goTo("#analytics") },
       { id: "sec-skills", group: "Sections", label: "Interactive Skills Matrix", hint: "#skills", icon: <Compass size={14} />, run: () => goTo("#skills") },
-      { id: "sec-certificates", group: "Sections", label: "Verified Certificates Deck (23)", hint: "#certificates", icon: <Compass size={14} />, run: () => goTo("#certificates") },
+      { id: "sec-certificates", group: "Sections", label: `Verified Certificates Deck (${certifications.length})`, hint: "#certificates", icon: <Compass size={14} />, run: () => goTo("#certificates") },
       { id: "sec-contact", group: "Sections", label: "Contact & Local IST Status", hint: "#contact", icon: <Compass size={14} />, run: () => goTo("#contact") },
     ];
 

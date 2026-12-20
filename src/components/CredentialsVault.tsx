@@ -24,7 +24,7 @@ const certTracks: { id: TrackFilter; label: string }[] = [
   { id: "All", label: "All Credentials" },
   { id: "Engineering & Cloud", label: "Engineering & Cloud" },
   { id: "Data & AI", label: "Data & AI" },
-  { id: "Internship & Hackathons", label: "Internship & Hackathons" },
+  { id: "Internship & Hackathons", label: "Hackathons" },
   { id: "Community & Social", label: "IEEE & Community" },
 ];
 
