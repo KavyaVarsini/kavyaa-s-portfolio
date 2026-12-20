@@ -6,6 +6,8 @@ export interface DeliveryPayload {
   email: string;
   role?: string;
   company?: string;
+  visitCount?: number;
+  visitHistory?: string[];
   projectType?: string;
   budget?: string;
   message: string;
@@ -13,26 +15,82 @@ export interface DeliveryPayload {
 
 export interface DeliveryResult {
   ok: boolean;
-  provider: "formspree" | "web3forms" | "formsubmit";
+  provider: "google-sheets" | "formspree" | "web3forms" | "formsubmit";
   detail?: string;
 }
 
+function formatISTTimestamp(date = new Date()): string {
+  try {
+    return new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true,
+    }).format(date);
+  } catch {
+    return date.toISOString();
+  }
+}
+
 /**
- * Submits visitor check-ins and project enquiries using Formspree or Web3Forms
- * when configured via Vite environment variables, falling back to FormSubmit AJAX.
+ * Submits visitor check-ins to a private Google Sheets Apps Script webhook when configured
+ * (zero emails, unlimited dashboard rows), and submits project enquiries to Formspree / Web3Forms.
  */
 export async function submitPortfolioForm(
   payload: DeliveryPayload
 ): Promise<DeliveryResult> {
+  const googleScriptUrl = import.meta.env.VITE_GOOGLE_SCRIPT_URL?.trim();
   const formspreeEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT?.trim();
   const web3FormsKey = import.meta.env.VITE_WEB3FORMS_KEY?.trim();
+
+  // 1. Private Google Sheets Visitor Log (for visitor-pass events when configured)
+  if (payload.kind === "visitor-pass" && googleScriptUrl) {
+    try {
+      const sheetBody = JSON.stringify({
+        timestampIso: new Date().toISOString(),
+        istTime: formatISTTimestamp(),
+        visitType:
+          payload.visitCount && payload.visitCount > 1
+            ? "Repeat Visitor"
+            : "New Visitor",
+        visitCount: payload.visitCount || 1,
+        name: payload.name,
+        email: payload.email,
+        role: payload.role || "",
+        company: payload.company || "",
+        visitHistory: (payload.visitHistory || []).join(" | "),
+        origin: typeof window !== "undefined" ? window.location.origin : "",
+      });
+
+      await fetch(googleScriptUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8",
+        },
+        body: sheetBody,
+      });
+
+      return { ok: true, provider: "google-sheets" };
+    } catch {
+      return {
+        ok: false,
+        provider: "google-sheets",
+        detail: "Network error reaching Google Sheets webhook.",
+      };
+    }
+  }
 
   const subject =
     payload.kind === "visitor-pass"
       ? `Portfolio Visitor: ${payload.name} (${payload.role || "Visitor"})`
       : `Portfolio Enquiry: ${payload.projectType || "Project"} from ${payload.name}`;
 
-  // 1. Formspree (if configured)
+  // 2. Formspree (if configured)
   if (formspreeEndpoint) {
     try {
       const response = await fetch(formspreeEndpoint, {
@@ -66,7 +124,7 @@ export async function submitPortfolioForm(
     }
   }
 
-  // 2. Web3Forms (if configured)
+  // 3. Web3Forms (if configured)
   if (web3FormsKey) {
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
@@ -108,7 +166,7 @@ export async function submitPortfolioForm(
     }
   }
 
-  // 3. Default FormSubmit AJAX fallback
+  // 4. Default FormSubmit AJAX fallback
   const formData = new FormData();
   formData.append("name", payload.name);
   formData.append("email", payload.email);

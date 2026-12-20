@@ -119,6 +119,8 @@ export default function VisitorFolioGate({
       email: passRecord.email,
       role: passRecord.role,
       company: passRecord.company,
+      visitCount: passRecord.visitCount,
+      visitHistory: passRecord.visitHistory,
       message: messageSummary,
     });
 
@@ -168,6 +170,8 @@ export default function VisitorFolioGate({
       email: updatedPass.email,
       role: updatedPass.role,
       company: updatedPass.company,
+      visitCount: updatedPass.visitCount,
+      visitHistory: updatedPass.visitHistory,
       message: messageSummary,
     });
 
