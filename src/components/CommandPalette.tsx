@@ -67,7 +67,8 @@ export default function CommandPalette({
     const sectionItems: PaletteItem[] = [
       { id: "sec-home", group: "Sections", label: "Hero & Introduction", hint: "#home", icon: <Compass size={14} />, run: () => goTo("#home") },
       { id: "sec-chapters", group: "Sections", label: "Atelier Blades (4 Disciplines)", hint: "#chapters", icon: <Compass size={14} />, run: () => goTo("#chapters") },
-      { id: "sec-about", group: "Sections", label: "About, Timeline & Research", hint: "#about", icon: <Compass size={14} />, run: () => goTo("#about") },
+      { id: "sec-about", group: "Sections", label: "About & Academic Timeline", hint: "#about", icon: <Compass size={14} />, run: () => goTo("#about") },
+      { id: "sec-recognition", group: "Sections", label: "Published Research & Honors", hint: "#recognition", icon: <Compass size={14} />, run: () => goTo("#recognition") },
       { id: "sec-projects", group: "Sections", label: "Project Gallery", hint: "#projects", icon: <Compass size={14} />, run: () => goTo("#projects") },
       { id: "sec-dev", group: "Sections", label: "Full-Stack Development Wall", hint: "#development", icon: <Compass size={14} />, run: () => goTo("#development") },
       { id: "sec-analytics", group: "Sections", label: "Data Analytics & Intelligence", hint: "#analytics", icon: <Compass size={14} />, run: () => goTo("#analytics") },

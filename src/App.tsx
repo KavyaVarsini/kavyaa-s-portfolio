@@ -9,6 +9,7 @@ import CommandPalette from "./components/CommandPalette";
 import Hero from "./components/Hero";
 import AtelierBlades from "./components/AtelierBlades";
 import About from "./components/About";
+import ResearchAndHonors from "./components/ResearchAndHonors";
 import ProjectShowcase from "./components/ProjectShowcase";
 import DevelopmentShowcase from "./components/DevelopmentShowcase";
 import DataAnalyticsShowcase from "./components/DataAnalyticsShowcase";
@@ -181,6 +182,9 @@ export default function App() {
 
             {/* Section 05: Editorial About & Journey */}
             <About />
+
+            {/* Published Research, Honors & Campus Leadership */}
+            <ResearchAndHonors />
 
             {/* Section 06: Image-First Project Showcase */}
             <ProjectShowcase />

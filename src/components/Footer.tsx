@@ -15,6 +15,7 @@ const footerNav = [
   { label: "Home", href: "#home" },
   { label: "Chapters", href: "#chapters" },
   { label: "About", href: "#about" },
+  { label: "Research & Honors", href: "#recognition" },
   { label: "Projects", href: "#projects" },
   { label: "Development", href: "#development" },
   { label: "Analytics", href: "#analytics" },
