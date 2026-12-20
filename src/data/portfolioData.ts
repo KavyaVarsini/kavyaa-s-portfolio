@@ -57,13 +57,22 @@ export interface PublicationItem {
   description: string;
 }
 
+export type CertificationCategory =
+  | "Engineering & Cloud"
+  | "Data & AI"
+  | "Internship & Hackathons"
+  | "Community & Social";
+
 export interface CertificationItem {
   title: string;
   issuer: string;
   date: string;
   credentialId: string;
+  category: CertificationCategory;
+  highlight?: string;
   skillsAcquired: string[];
   pdfUrl: string;
+  fileType: "pdf" | "image";
 }
 
 export interface AchievementItem {
@@ -361,52 +370,191 @@ export const publications: PublicationItem[] = [
 
 export const certifications: CertificationItem[] = [
   {
-    title: "AI Tools and ChatGPT Workshop",
-    issuer: "be10x",
-    date: "Apr 2026",
-    credentialId: "BE10X-AI-8831",
-    skillsAcquired: ["AI Data Analysis", "Content Creation", "Code Debugging"],
-    pdfUrl: "/be10x_cert.pdf",
+    title: "Programming in Java (Elite · 87%)",
+    issuer: "NPTEL · IIT Kharagpur (MoE, Govt. of India)",
+    date: "Jul–Oct 2026",
+    credentialId: "NPTEL26CS153S1174100237",
+    category: "Engineering & Cloud",
+    highlight: "Elite · 87% (25/25 Assignments)",
+    skillsAcquired: ["Java", "OOP", "61.5/75 Proctored Exam", "4 Credits"],
+    pdfUrl: "/certificates/nptel_java.pdf",
+    fileType: "pdf",
   },
   {
-    title: "Web Development Fundamentals",
-    issuer: "IBM SkillsBuild · Naan Mudhalvan",
-    date: "Nov 2025",
-    credentialId: "NMO2526ABRU34598843332",
-    skillsAcquired: ["HTML5", "CSS3", "Responsive Design", "Web Fundamentals"],
-    pdfUrl: "/ibm_cert.pdf",
+    title: "Oracle Cloud Infrastructure 2025 Foundations Associate",
+    issuer: "Oracle University",
+    date: "Mar 2026",
+    credentialId: "326317741OCI25FNDCFA",
+    category: "Engineering & Cloud",
+    highlight: "Oracle Certified · Valid 2028",
+    skillsAcquired: ["Oracle Cloud (OCI)", "Cloud Infrastructure", "Security & Core"],
+    pdfUrl: "/certificates/oracle_oci_foundations.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "MERN Stack Internship Completion",
+    issuer: "Sparkout Tech Solutions Pvt. Ltd.",
+    date: "Jun–Jul 2026",
+    credentialId: "CBE-06 · 22 Jun – 13 Jul 2026",
+    category: "Internship & Hackathons",
+    highlight: "Official Internship Letter",
+    skillsAcquired: ["MongoDB", "Express.js", "React.js", "Node.js", "REST APIs"],
+    pdfUrl: "/certificates/sparkout_internship.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "Problem Solving (Intermediate)",
+    issuer: "HackerRank",
+    date: "Nov 2026",
+    credentialId: "F59F13FBE6D2",
+    category: "Engineering & Cloud",
+    highlight: "Intermediate DSA",
+    skillsAcquired: ["Algorithms", "Data Structures", "Problem Solving"],
+    pdfUrl: "/certificates/hackerrank_problem_solving_intermediate.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "Data Analytics Associate (Assessed Project)",
+    issuer: "insiderOne University",
+    date: "Nov 2026",
+    credentialId: "IO-DAA-WZ9E78FM",
+    category: "Data & AI",
+    highlight: "8 Units + Assessed Project",
+    skillsAcquired: ["Data Analysis", "SQL", "Statistics", "Data Visualization"],
+    pdfUrl: "/certificates/insiderone_data_analytics.pdf",
+    fileType: "pdf",
   },
   {
     title: "Data Analytics Job Simulation",
     issuer: "Deloitte (via Forage)",
     date: "Jan 2026",
     credentialId: "kK8vZYTZxRkmouL3T",
+    category: "Data & AI",
     skillsAcquired: ["Data Analysis", "Forensic Technology", "Enterprise Analytics"],
     pdfUrl: "/deloitte_data_analytics.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "Global MOOC on the Ethics of AI",
+    issuer: "UNESCO & LG AI Research (Coursera)",
+    date: "Nov 2026",
+    credentialId: "OEC6LCJ50WM3",
+    category: "Data & AI",
+    highlight: "UNESCO Authorized",
+    skillsAcquired: ["AI Ethics", "Responsible AI", "AI Governance"],
+    pdfUrl: "/certificates/unesco_ethics_of_ai.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "Basics of Artificial Intelligence",
+    issuer: "UniAthena & CIQ, UK",
+    date: "Nov 2026",
+    credentialId: "2511-1394-9271",
+    category: "Data & AI",
+    highlight: "Blockchain Verified",
+    skillsAcquired: ["Artificial Intelligence", "ML Foundations", "CIQ UK"],
+    pdfUrl: "/certificates/uniathena_basics_of_ai.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "Build AI Automations with Make / Zapier",
+    issuer: "FreeAcademy.ai",
+    date: "Nov 2026",
+    credentialId: "FA-2026-AAMZ-TOOY5S",
+    category: "Data & AI",
+    skillsAcquired: ["Make", "Zapier", "No-Code AI Automation"],
+    pdfUrl: "/certificates/freeacademy_ai_automations.jpg",
+    fileType: "image",
+  },
+  {
+    title: "Freedom With AI Masterclass",
+    issuer: "Freedom With AI",
+    date: "Dec 2026",
+    credentialId: "FWAI-MC-20261203-19259E",
+    category: "Data & AI",
+    skillsAcquired: ["AI Productivity", "Applied AI Workflows"],
+    pdfUrl: "/certificates/freedom_with_ai_masterclass.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "AI Tools and ChatGPT Workshop",
+    issuer: "be10x",
+    date: "Apr 2026",
+    credentialId: "BE10X-AI-8831",
+    category: "Data & AI",
+    skillsAcquired: ["AI Data Analysis", "Content Creation", "Code Debugging"],
+    pdfUrl: "/be10x_cert.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "Adobe University Hackathon",
+    issuer: "Adobe (via Unstop)",
+    date: "Aug 2026",
+    credentialId: "Adobe-Unstop-2026",
+    category: "Internship & Hackathons",
+    skillsAcquired: ["Product Prototyping", "Hackathon", "Team Collaboration"],
+    pdfUrl: "/certificates/adobe_hackathon.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "Smart India Internal Hackathon 2026",
+    issuer: "KPR College (CITE & IIC)",
+    date: "Sep 2026",
+    credentialId: "SIH-KPRCAS-2026",
+    category: "Internship & Hackathons",
+    skillsAcquired: ["SIH 2026", "Solution Pitching", "Problem Solving"],
+    pdfUrl: "/certificates/sih_internal_hackathon_2026.jpg",
+    fileType: "image",
   },
   {
     title: "UX Design Introduction Job Simulation",
     issuer: "Lloyds Banking Group (via Forage)",
     date: "Jan 2026",
     credentialId: "4RqgSbtQ7FDR2EFx7",
+    category: "Engineering & Cloud",
     skillsAcquired: ["Competitive Analysis", "Customer Research", "Survey Design"],
     pdfUrl: "/lloyds_ux_design.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "Web Development Fundamentals",
+    issuer: "IBM SkillsBuild · Naan Mudhalvan",
+    date: "Nov 2025",
+    credentialId: "NMO2526ABRU34598843332",
+    category: "Engineering & Cloud",
+    skillsAcquired: ["HTML5", "CSS3", "Responsive Design", "Web Fundamentals"],
+    pdfUrl: "/ibm_cert.pdf",
+    fileType: "pdf",
   },
   {
     title: "Problem Solving (Basic)",
     issuer: "HackerRank",
     date: "2026",
     credentialId: "BEC8430AD632",
+    category: "Engineering & Cloud",
     skillsAcquired: ["Algorithms", "Data Structures", "Logic Building"],
     pdfUrl: "/hackerrank_problem_solving.pdf",
+    fileType: "pdf",
   },
   {
     title: "Java (Basic)",
     issuer: "HackerRank",
     date: "2026",
     credentialId: "24605857658B",
+    category: "Engineering & Cloud",
     skillsAcquired: ["Java", "OOP Concepts", "Syntax Fundamentals"],
     pdfUrl: "/hackerrank_java.pdf",
+    fileType: "pdf",
+  },
+  {
+    title: "Pledge Against Drug Abuse Campaign",
+    issuer: "Government of Tamil Nadu",
+    date: "Aug 2026",
+    credentialId: "TN-MMU-2026-0811",
+    category: "Community & Social",
+    skillsAcquired: ["Civic Awareness", "Drug Free Tamil Nadu"],
+    pdfUrl: "/certificates/tn_drug_free_pledge.pdf",
+    fileType: "pdf",
   },
 ];
 
